@@ -7,24 +7,24 @@ import { aiFlee, aiChase, aiGoto, aiStop } from './cars.js';
 // voice: [speaker id in the libritts_r model, speed (higher = slower), pitch factor]
 export const CAST = {
   vin: { name: 'Vinnie', short: 'Vinnie', model: 'Male_Adult_07', color: '#f2c94c', letter: 'V', voice: [43, 1.04, 0.97] },
-  sal: { name: 'Uncle Sal', short: 'Uncle Sal', model: 'Male_Adult_13', color: '#e8a05a', letter: 'S', voice: [137, 1.14, 0.95], talk: 'talk' },
-  don: { name: 'Don Moretti', short: 'Don Moretti', model: 'Male_Adult_03', color: '#d9d9d9', letter: 'D', voice: [499, 1.26, 0.92], talk: 'talkCool' },
-  frank: { name: 'Frankie Lombardo', short: 'Frankie', model: 'Business_Male_04', color: '#e5484d', letter: 'F', voice: [339, 1.08, 0.94], talk: 'talkAngry' },
-  nicky: { name: 'Nicky Nose', short: 'Nicky', model: 'Male_Adult_08', color: '#5fb3ff', letter: 'N', voice: [523, 0.93, 1.03], talk: 'talkExcited' },
+  sal: { name: 'Uncle Sal', short: 'Uncle Sal', model: 'Male_Adult_13', color: '#e8a05a', letter: 'S', voice: [137, 1.14, 0.95], talk: 'talk', look: { hat: 'cap', hatColor: 0x5a5448 } },
+  don: { name: 'Don Moretti', short: 'Don Moretti', model: 'Male_Adult_03', color: '#d9d9d9', letter: 'D', voice: [499, 1.26, 0.92], talk: 'talkCool', look: { hat: 'fedora', hatColor: 0x3a3632, bandColor: 0x141210 } },
+  frank: { name: 'Frankie Lombardo', short: 'Frankie', model: 'Business_Male_04', color: '#e5484d', letter: 'F', voice: [339, 1.08, 0.94], talk: 'talkAngry', look: { glasses: true } },
+  nicky: { name: 'Nicky Nose', short: 'Nicky', model: 'Business_Male_01', color: '#5fb3ff', letter: 'N', voice: [523, 0.93, 1.03], talk: 'talkExcited', look: { hat: 'fedora', hatColor: 0x4a3a2c, bandColor: 0x1a1410 } },
   tony: { name: 'Tony Two-Tone', short: 'Tony', model: 'Male_Adult_20', color: '#9ad36a', letter: 'T', voice: [641, 1.0, 1.0] },
   rosa: { name: 'Rosa', short: 'Rosa', model: 'Female_Adult_04', color: '#ff8fb1', letter: 'R', voice: [266, 1.02, 0.96] },
-  declan: { name: "Declan O'Malley", short: "O'Malley", model: 'Business_Male_03', color: '#4fbf6b', letter: 'O', voice: [797, 1.05, 0.96], talk: 'talkAngry' },
-  bell: { name: 'Victor Bellanca', short: 'Bellanca', model: 'Business_Male_01', color: '#b58cff', letter: 'B', voice: [182, 1.12, 0.94], talk: 'talkCool' },
+  declan: { name: "Declan O'Malley", short: "O'Malley", model: 'Business_Male_03', color: '#4fbf6b', letter: 'O', voice: [797, 1.05, 0.96], talk: 'talkAngry', look: { hat: 'cap', hatColor: 0x3a4438 } },
+  bell: { name: 'Victor Bellanca', short: 'Bellanca', model: 'Business_Male_02', color: '#b58cff', letter: 'B', voice: [182, 1.12, 0.94], talk: 'talkCool', look: { hat: 'fedora', hatColor: 0x16161a, bandColor: 0x5a1a1a } },
   brooks: { name: 'Det. Brooks', short: 'Brooks', model: 'Police_Male_07', color: '#7aa2c8', letter: 'P', voice: [132, 1.03, 0.98] },
   paulie: { name: 'Paulie Gallo', short: 'Paulie', model: 'Business_Male_07', color: '#c9a55a', letter: 'G', voice: [36, 0.98, 1.02], talk: 'talkExcited' },
-  irish: { name: 'Dogtown Thug', short: 'Thug', model: 'Male_Adult_12', color: '#4fbf6b', letter: 'I', voice: [380, 0.98, 1.0] },
-  kc: { name: 'Kansas City Man', short: 'KC', model: 'Business_Male_02', color: '#b58cff', letter: 'K', voice: [564, 1.04, 0.97] },
-  shop: { name: 'Shopkeeper', short: 'Shopkeeper', model: 'Business_Male_05', color: '#cccccc', letter: 'M', voice: [841, 1.0, 1.0] },
-  gino: { name: 'Gino', short: 'Gino', model: 'Male_Adult_13', color: '#cccccc', letter: 'G', voice: [533, 1.06, 1.0] },
+  irish: { name: 'Dogtown Thug', short: 'Thug', model: 'Male_Adult_12', color: '#4fbf6b', letter: 'I', voice: [380, 0.98, 1.0], look: { hat: 'cap', hatColor: 0x4a4a40 } },
+  kc: { name: 'Kansas City Man', short: 'KC', model: 'Business_Male_05', color: '#b58cff', letter: 'K', voice: [564, 1.04, 0.97], look: { hat: 'fedora', hatColor: 0x26262a, glasses: true } },
+  shop: { name: 'Shopkeeper', short: 'Shopkeeper', model: 'Male_Adult_08', color: '#cccccc', letter: 'M', voice: [841, 1.0, 1.0] },
+  gino: { name: 'Gino', short: 'Gino', model: 'Male_Adult_13', color: '#cccccc', letter: 'G', voice: [533, 1.06, 1.0], look: { glasses: false } },
   bomber: { name: 'Bomber', short: 'Bomber', model: 'Male_Adult_04', color: '#4fbf6b', letter: 'X', voice: [806, 1.0, 1.0] },
 };
 export const lineId = (cs, i) => `${cs}_${i}`;
-const IR = ['Male_Adult_12', 'Male_Adult_20', 'Male_Adult_04'], KC = ['Business_Male_02', 'Business_Male_05', 'Male_Adult_04'], TR = ['Business_Male_01', 'Business_Male_05', 'Male_Adult_08'], MO = ['Business_Male_01', 'Business_Male_02'];
+const IR = ['Male_Adult_12', 'Male_Adult_20', 'Male_Adult_04'], KC = ['Business_Male_02', 'Business_Male_05', 'Business_Male_03'], TR = ['Business_Male_01', 'Business_Male_05', 'Business_Male_02'], MO = ['Business_Male_03', 'Business_Male_01'];
 const ring = (p, n, r, r2 = r) => Array.from({ length: n }, (_, i) => ({ x: p.x + Math.sin(i / n * 6.283 + 0.4) * (i % 2 ? r : r2), z: p.z + Math.cos(i / n * 6.283 + 0.4) * (i % 2 ? r : r2), h: i / n * 6.283 + 0.4 + Math.PI }));
 const P = () => G.player;
 const far = (a, b) => dist(a.x, a.z, b.x, b.z);
@@ -42,7 +42,7 @@ export const MISSIONS = [
   {
     id: 'm01', title: 'Welcome Home', giver: 'sal', start: 'depot', reward: 200,
     cs: {
-      intro: { at: 'depot', time: 18.4, cast: 'vin sal', title: ['THE HILL', 'St. Louis, Missouri'], lines: [
+      intro: { at: 'depot', time: 18.4, cast: 'vin sal', title: ['THE HILL', 'St. Louis, Missouri, 1983'], lines: [
         'sal: Vincenzo! Five years, and they send you home on a bus. Madonn\'.',
         'vin: Uncle Sal. You got old.',
         'sal: And you got ugly. Come here.',
@@ -121,7 +121,7 @@ export const MISSIONS = [
     id: 'm03', title: 'Hot Wheels', giver: 'tony', start: 'chop', reward: 1500,
     cs: { intro: { at: 'chop', time: 21.5, cast: 'vin tony', lines: [
       'tony: You\'re Sal\'s nephew. I\'m Tony. They call me Two-Tone, \'cause every car leaves here a different color.',
-      'tony: A dentist in Clifton Heights just bought a Bavaro X-Sport. Midnight blue. He don\'t deserve it.',
+      'tony: A dentist in Clifton Heights just bought a Bavaro 325. Midnight blue. He don\'t deserve it.',
       'vin: And you do?',
       'tony: A guy in Chicago does. Bring it here without a scratch and I\'ll cut you in.'] } },
     lines: {
@@ -133,7 +133,7 @@ export const MISSIONS = [
       await m.cs('intro');
       const car = m.car('bavaro', road('mansion', 30), { color: 0x1a2a5a });
       m.failIf(() => car.dead, 'The Bavaro was destroyed.');
-      await m.enter(car, 'Steal the <b>Bavaro X-Sport</b> in Clifton Heights.');
+      await m.enter(car, 'Steal the <b>Bavaro 325</b> in Clifton Heights.');
       m.wanted(2); m.say('alarm').catch(() => {});
       await m.wait(1);
       await m.loseCops('Lose the cops. Get out of sight and stay there.');
@@ -372,7 +372,7 @@ export const MISSIONS = [
     id: 'm10', title: 'Wheelman', giver: 'nicky', start: 'bocce', reward: 5000,
     cs: { intro: { at: 'bocce', time: 14, cast: 'vin nicky', lines: [
       'nicky: Jewelry exchange in the Grove. Me and two guys go in, you keep the motor warm.',
-      'nicky: Tony gave us an Ingol Quattra. All wheel drive, six hundred horses. Try not to hit a church.',
+      'nicky: Tony gave us an Ingol Quattra. All wheel drive, two hundred horses. Try not to hit a church.',
       'vin: How long inside?',
       'nicky: Ninety seconds. If it\'s longer, start praying. If it\'s shorter, start driving.'] } },
     lines: {

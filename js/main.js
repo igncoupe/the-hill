@@ -4,7 +4,7 @@ import { RGBELoader } from '../lib/jsm/loaders/RGBELoader.js';
 import { G, clamp, rand, pick, dist, money, lerp } from './util.js';
 import { initInput, pollInput } from './input.js';
 
-G.settings = Object.assign({ volume: 0.9, music: 0.7, sfx: 0.8, voice: 1, sens: 1, shadows: true, quality: 1, invertY: false }, JSON.parse(localStorage.getItem('thehill.settings') || '{}'));
+G.settings = Object.assign({ volume: 0.9, music: 0.7, sfx: 0.8, voice: 1, sens: 1, shadows: true, quality: 2, invertY: false }, JSON.parse(localStorage.getItem('thehill.settings') || '{}'));
 G.stats = {}; G.time = 0; G.mode = 'loading';
 const saveSettings = () => localStorage.setItem('thehill.settings', JSON.stringify(G.settings));
 
@@ -19,6 +19,7 @@ const Player = await import('./player.js');
 const Traffic = await import('./traffic.js');
 const Audio_ = await import('./audio.js');
 const UI = await import('./ui.js');
+const Post = await import('./post.js');
 const Missions = await import('./missions.js');
 const { MISSIONS, CAST, allLines } = await import('./story.js');
 const ui = G.ui;
@@ -30,7 +31,7 @@ const renderer = G.renderer = new THREE.WebGLRenderer({ canvas, antialias: true,
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = G.scene = new THREE.Scene();
 const camera = G.camera = new THREE.PerspectiveCamera(62, 1, 0.3, 12000);
-function resize() { const q = G.settings.quality; renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.5, 2][q]) * (q === 0 ? 0.7 : 1)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function resize() { const q = G.settings.quality; renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.5, 2][q]) * (q === 0 ? 0.7 : 1)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (G.scene) { if (G.postQ !== q) { Post.setupPost(q); G.postQ = q; } else Post.resizePost(); } }
 addEventListener('resize', resize); resize();
 initInput(canvas);
 const lockPointer = () => { const r = canvas.requestPointerLock?.(); if (r && r.catch) r.catch(() => {}); };
@@ -80,7 +81,7 @@ async function titleMenu() {
   G.mode = 'title'; ui.showHud(false); Audio_.setMusic('theme');
   for (;;) {
     const cont = hasSave() && G.save.mission > 0;
-    const v = await ui.menu('THE HILL', 'A St. Louis crime story', [
+    const v = await ui.menu('THE HILL', 'St. Louis, 1983', [
       { label: 'Continue', sub: cont ? `${G.save.rank} · ${Math.min(G.save.mission, MISSIONS.length)}/${MISSIONS.length} missions` : '', off: !cont, action: () => {} },
       { label: 'New Game', action: () => {} },
       { label: 'Settings', action: () => {} }, { label: 'Controls', action: () => {} }, { label: 'Credits', action: () => {} },
@@ -295,7 +296,7 @@ function frame(now) {
   else if (G.mode === 'play' && !inMenu) { if (I.pause) pauseMenu(); else if (I.map) mapScreen(); }
   const reps = G.testSpeed || 1; if (G.testSpeed) dt = 1 / 30;
   for (let r = 0; r < reps; r++) step(dt);
-  if (!G.testSpeed || (G.frameN = (G.frameN || 0) + 1) % 30 === 0) renderer.render(scene, camera);
+  if (!G.testSpeed || (G.frameN = (G.frameN || 0) + 1) % 30 === 0) Post.renderFrame();
 }
 function step(dt) {
   if (G.mode === 'title' || G.mode === 'loading') {

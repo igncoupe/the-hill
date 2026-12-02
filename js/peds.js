@@ -7,11 +7,11 @@ import { blood, sparks, flash, tracer, dust, fire, explosion } from './fx.js';
 
 export const WEAPONS = {
   fist: { name: 'Fists', melee: true, dmg: 14, cd: 0.45, range: 1.6 },
-  bat: { name: 'Baseball Bat', melee: true, dmg: 36, cd: 0.62, range: 2.0, price: 60 },
-  pistol: { name: '9mm Pistol', dmg: 24, cd: 0.3, mag: 12, spread: 0.018, range: 70, price: 350, ammoPrice: 40, ammoPack: 36, snd: 'pistol' },
-  smg: { name: 'Micro SMG', dmg: 13, cd: 0.085, mag: 30, spread: 0.045, range: 55, auto: true, price: 1200, ammoPrice: 90, ammoPack: 90, snd: 'smg' },
+  bat: { name: 'Louisville Bat', melee: true, dmg: 36, cd: 0.62, range: 2.0, price: 60 },
+  pistol: { name: '.38 Revolver', dmg: 27, cd: 0.36, mag: 6, spread: 0.018, range: 70, price: 350, ammoPrice: 40, ammoPack: 36, snd: 'pistol' },
+  smg: { name: 'Machine Pistol', dmg: 13, cd: 0.085, mag: 30, spread: 0.05, range: 50, auto: true, price: 1200, ammoPrice: 90, ammoPack: 90, snd: 'smg' },
   shotgun: { name: 'Pump Shotgun', dmg: 12, pellets: 7, cd: 0.85, mag: 6, spread: 0.085, range: 30, price: 1500, ammoPrice: 80, ammoPack: 18, snd: 'shotgun' },
-  rifle: { name: 'Carbine Rifle', dmg: 30, cd: 0.115, mag: 30, spread: 0.022, range: 110, auto: true, price: 3500, ammoPrice: 150, ammoPack: 90, snd: 'rifle' },
+  rifle: { name: 'Assault Rifle', dmg: 30, cd: 0.115, mag: 30, spread: 0.024, range: 110, auto: true, price: 3500, ammoPrice: 150, ammoPack: 90, snd: 'rifle' },
   molotov: { name: 'Molotov', thrown: true, cd: 1.1, price: 100, ammoPack: 3 },
 };
 export const WEAPON_ORDER = ['fist', 'bat', 'pistol', 'smg', 'shotgun', 'rifle', 'molotov'];
@@ -21,14 +21,18 @@ const HOSTILE = { irish: ['player', 'moretti'], kc: ['player', 'moretti'], trait
 G.peds = []; G.fires = [];
 const res = {}, v = new THREE.Vector3();
 const gunMat = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.4, metalness: 0.7 }), woodMat = new THREE.MeshStandardMaterial({ color: 0x8a6a42, roughness: 0.7 });
+const steelMat = new THREE.MeshStandardMaterial({ color: 0x8c9096, roughness: 0.3, metalness: 0.85 });
+// Period hardware: a snub revolver, a boxy machine pistol, a wood-stocked pump gun and a wood-furniture assault rifle. Built pointing along +z.
 function weaponMesh(w) {
-  const g = new THREE.Group(); const box = (sx, sy, sz, x, y, z, m = gunMat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.castShadow = true; g.add(b); };
-  if (w === 'pistol') { box(0.035, 0.05, 0.2, 0, 0.03, 0.08); box(0.032, 0.11, 0.045, 0, -0.03, 0.0); }
-  else if (w === 'smg') { box(0.045, 0.07, 0.3, 0, 0.03, 0.1); box(0.035, 0.13, 0.045, 0, -0.04, 0.0); box(0.03, 0.16, 0.04, 0, -0.07, 0.12); }
-  else if (w === 'shotgun') { box(0.05, 0.06, 0.75, 0, 0.03, 0.28); box(0.045, 0.09, 0.28, 0, 0.0, -0.2, woodMat); }
-  else if (w === 'rifle') { box(0.05, 0.07, 0.7, 0, 0.03, 0.25); box(0.04, 0.16, 0.05, 0, -0.07, 0.15); box(0.045, 0.1, 0.25, 0, 0.0, -0.2); }
-  else if (w === 'bat') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.022, 0.85, 8), woodMat); b.rotation.x = Math.PI / 2; b.position.set(0, 0.02, 0.32); b.castShadow = true; g.add(b); }
-  else if (w === 'molotov') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.2, 8), new THREE.MeshStandardMaterial({ color: 0x3a6a3a, roughness: 0.2 })); b.position.set(0, 0.08, 0.03); g.add(b); }
+  const g = new THREE.Group();
+  const box = (sx, sy, sz, x, y, z, m = gunMat, rx = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.rotation.x = rx; b.castShadow = true; g.add(b); return b; };
+  const tube = (r, len, x, y, z, m = gunMat) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), m); b.rotation.x = Math.PI / 2; b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; };
+  if (w === 'pistol') { tube(0.011, 0.085, 0, 0.045, 0.13, steelMat); box(0.02, 0.012, 0.085, 0, 0.06, 0.13, steelMat); tube(0.023, 0.042, 0, 0.04, 0.06, steelMat); box(0.026, 0.05, 0.07, 0, 0.035, 0.03, steelMat); box(0.03, 0.095, 0.042, 0, -0.03, -0.005, woodMat, 0.28); }
+  else if (w === 'smg') { box(0.042, 0.062, 0.24, 0, 0.035, 0.07); tube(0.012, 0.07, 0, 0.04, 0.22); box(0.034, 0.2, 0.04, 0, -0.085, 0.03); box(0.03, 0.11, 0.034, 0, -0.04, 0.03); box(0.012, 0.012, 0.16, 0, 0.07, -0.1); }
+  else if (w === 'shotgun') { tube(0.014, 0.52, 0, 0.045, 0.4); tube(0.015, 0.36, 0, 0.015, 0.33); box(0.04, 0.045, 0.16, 0, 0.012, 0.36, woodMat); box(0.045, 0.07, 0.2, 0, 0.03, 0.06); box(0.042, 0.085, 0.3, 0, -0.005, -0.18, woodMat, -0.12); }
+  else if (w === 'rifle') { tube(0.011, 0.36, 0, 0.045, 0.5); box(0.04, 0.045, 0.22, 0, 0.035, 0.33, woodMat); box(0.044, 0.07, 0.3, 0, 0.035, 0.07); box(0.032, 0.2, 0.06, 0, -0.085, 0.14, gunMat, 0.35); box(0.03, 0.1, 0.035, 0, -0.045, -0.02, woodMat, 0.3); box(0.04, 0.075, 0.26, 0, 0.01, -0.22, woodMat, -0.1); tube(0.008, 0.2, 0, 0.065, 0.42); }
+  else if (w === 'bat') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 0.86, 10), woodMat); b.rotation.x = Math.PI / 2; b.position.set(0, 0.02, 0.33); b.castShadow = true; g.add(b); }
+  else if (w === 'molotov') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.038, 0.2, 10), new THREE.MeshStandardMaterial({ color: 0x3a6a3a, roughness: 0.15, metalness: 0.3 })); b.position.set(0, 0.08, 0.03); g.add(b); const rag = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, 0.02), new THREE.MeshStandardMaterial({ color: 0xd8d0c0 })); rag.position.set(0, 0.2, 0.03); g.add(rag); }
   else return null;
   // hand bone space of the Rocketbox rig: tuned so the barrel points along the forearm
   const holder = new THREE.Group(); holder.add(g); g.rotation.set(0, -Math.PI / 2, -Math.PI / 2); g.position.set(0.09, -0.03, 0.02); g.scale.setScalar(1);
@@ -45,6 +49,7 @@ export class Ped {
     this.aiming = false; this.shootT = 0; this.punchT = 0; this.punchHit = false; this.koT = 0; this.getupT = 0; this.stun = 0; this.age = 0; this.speed = 0;
     this.moveX = 0; this.moveZ = 0; this.moveSpeed = 0; this.faceTo = null; this.jumpT = 0; this.onDeath = null; this.talk = 0;
     this.setWeapon(o.weapon || 'fist');
+    this.body.place(x, 0, z, 0); this.body.wear(o.look); // dressed in the bind pose, before any animation runs
     G.peds.push(this); this.body.place(x, 0, z, h); this.body.pose(this.ai.anim);
   }
   remove() { if (this.removed) return; this.removed = true; this.body.dispose(); const i = G.peds.indexOf(this); if (i >= 0) G.peds.splice(i, 1); }

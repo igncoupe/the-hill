@@ -169,6 +169,39 @@ export class Body {
     for (const [o, p0, q0] of this.rest) { o.position.copy(p0); o.quaternion.copy(q0); }
     return { x, z };
   }
+  // Mob wardrobe: a fedora or flat cap on the head bone, and sunglasses over the eyes.
+  wear(look) {
+    if (!look) return;
+    const head = this.bones.Bip01_Head; this.root.updateWorldMatrix(true, true);
+    const hp = head.getWorldPosition(new THREE.Vector3()), rp = this.root.position, eye = this.bones.Bip01_LEye && this.bones.Bip01_LEye.getWorldPosition(new THREE.Vector3());
+    const top = eye ? eye.y + 0.122 : hp.y + 0.2; // crown of the head, measured from the eyes
+    const felt = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, envMapIntensity: 0.2 });
+    const put = (obj, x, y, z) => { obj.position.set(rp.x + x, y, rp.z + z); obj.rotation.y = this.root.rotation.y; G.scene.add(obj); obj.updateWorldMatrix(true, true); head.attach(obj); obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); };
+    const fwd = eye ? (eye.z - rp.z - 0.085) / 0.45 : hp.z - rp.z; // centre of the skull, behind the eyes
+    if (look.hat === 'fedora') {
+      const g = new THREE.Group(), m = felt(look.hatColor ?? 0x2a2a2e);
+      const crown = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.118], [0.07, 0.122], [0.092, 0.1], [0.101, 0.0]].map(p => new THREE.Vector2(p[0], p[1])), 20), m);
+      const brim = new THREE.Mesh(new THREE.LatheGeometry([[0.098, 0.004], [0.172, 0.014], [0.176, 0.024], [0.172, 0.03], [0.098, 0.012]].map(p => new THREE.Vector2(p[0], p[1])), 24), m);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.1025, 0.1035, 0.026, 20, 1, true), felt(look.bandColor ?? 0x0c0c0e)); band.position.y = 0.024;
+      g.add(crown, brim, band); g.scale.set(0.98, 1.04, 1.15); g.rotation.x = -0.08;
+      const holder = new THREE.Group(); holder.add(g); put(holder, 0, top - 0.088, fwd * 0.45);
+    } else if (look.hat === 'cap') {
+      const g = new THREE.Group(), m = felt(look.hatColor ?? 0x4a4a44);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.108, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), m); dome.scale.set(1, 0.5, 1.2); dome.position.z = 0.012;
+      const peak = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.012, 14, 1, false, -Math.PI / 2, Math.PI), m); peak.position.set(0, 0.006, 0.085); peak.scale.z = 0.75;
+      g.add(dome, peak); g.scale.setScalar(1.08); g.rotation.x = 0.1; put(g, 0, top - 0.064, fwd * 0.45);
+    }
+    const le = this.bones.Bip01_LEye, re = this.bones.Bip01_REye;
+    if (look.glasses && le && re) {
+      const a = le.getWorldPosition(new THREE.Vector3()), b = re.getWorldPosition(new THREE.Vector3()), g = new THREE.Group();
+      const lens = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.08, metalness: 0.7 });
+      for (const e of [a, b]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.032, 0.008), lens); l.position.set(e.x - rp.x, e.y, e.z - rp.z + 0.022); g.add(l); }
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(a.x - b.x) + 0.05, 0.006, 0.006), lens); bar.position.set((a.x + b.x) / 2 - rp.x, a.y + 0.012, a.z - rp.z + 0.022); g.add(bar);
+      for (const sd of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.006, 0.1), lens); arm.position.set((a.x + b.x) / 2 - rp.x + sd * (Math.abs(a.x - b.x) / 2 + 0.03), a.y + 0.01, a.z - rp.z - 0.03); g.add(arm); }
+      const yaw = this.root.rotation.y; this.root.rotation.y = 0; this.root.updateWorldMatrix(true, true); // built facing +z, so measure with the body unrotated
+      put(g, 0, 0, 0); this.root.rotation.y = yaw;
+    }
+  }
   // attach a weapon mesh (or null) to the right hand
   hold(mesh) { if (this.prop) this.hand.remove(this.prop); this.prop = mesh; if (mesh) this.hand.add(mesh); }
 }

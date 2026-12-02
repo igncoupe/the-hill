@@ -15,6 +15,9 @@ class Abort extends Error { constructor(reason) { super(reason); this.abort = tr
 G.blips = []; G.markers = [];
 G.hitscanFrom = (c, dx, dz, dmg) => { hitscan(null, c.x, 1.15, c.z, dx, rand(-0.04, 0.02), dz, 48, dmg, c); G.audio.gun('pistol', c.x, c.z); };
 const pos = p => (typeof p === 'string' ? at(p) : p);
+// what gang members wear: suits get fedoras and shades, the Dogtown boys get flat caps
+const FELT = [0x26262a, 0x3a3632, 0x4a3a2c, 0x1a1a1e, 0x55504a];
+function gangLook(f) { if (f === 'irish') return Math.random() < 0.7 ? { hat: 'cap', hatColor: pick([0x4a4a40, 0x3a4438, 0x5a5448, 0x2e2e30]) } : null; if (f === 'moretti' || f === 'kc' || f === 'traitor') return { hat: Math.random() < 0.6 ? 'fedora' : null, hatColor: pick(FELT), glasses: Math.random() < 0.4 }; return null; }
 
 // ---------- blips and world markers ----------
 export function addBlip(target, o = {}) { const b = { target, color: o.color || '#f2c94c', icon: o.icon || '', route: !!o.route, big: !!o.big, label: o.label || '' }; G.blips.push(b); return b; }
@@ -45,7 +48,7 @@ export async function playCutscene(id, def) {
     const face = n === 1 ? bh + Math.PI : Math.atan2(C.x - x, C.z - z);
     let ped;
     if (cid === 'vin') { ped = p; if (p.ragdolled) p.body.recover(); p.getupT = 0; p.x = x; p.z = z; p.h = face; p.vx = p.vz = 0; p.moveSpeed = 0; p.aiming = false; p.faceTo = face; p.stance = null; p.body.root.visible = true; }
-    else { const c = CAST[cid]; if (!c) throw new Error('unknown cast member ' + cid); ped = new Ped(c.model, x, z, face, { faction: 'civ', mode: 'stand', invuln: true, mission: true }); ped.ai.face = face; ped.csActor = true; }
+    else { const c = CAST[cid]; if (!c) throw new Error('unknown cast member ' + cid); ped = new Ped(c.model, x, z, face, { faction: 'civ', mode: 'stand', invuln: true, mission: true, look: c.look }); ped.ai.face = face; ped.csActor = true; }
     if (def.sit && def.sit.includes(cid)) { ped.stance = 'sit'; ped.ai.anim = 'sit'; }
     actors[cid] = ped;
   });
@@ -136,7 +139,7 @@ export class Mission {
   async cs(name) { this.check(); const def = this.def.cs[name]; if (!def) throw new Error(`mission ${this.id}: no cutscene ${name}`); G.ui.subtitle(null); const kept = await playCutscene(`${this.id}_${name}`, def); this.check(); for (const k in kept) if (kept[k] !== G.player && !kept[k].removed) { this.ents.push(kept[k]); kept[k].csActor = false; } return kept; }
   // world
   car(type, p, o = {}) { p = pos(p); const c = new Car(type, p.x, p.z, p.h ?? 0, o.color); c.mission = true; if (o.locked) c.locked = true; if (o.hp) c.hp = o.hp; if (o.invuln) c.invuln = true; this.ents.push(c); return c; }
-  ped(who, p, o = {}) { p = pos(p); const c = CAST[who]; const q = new Ped(c ? c.model : who, p.x, p.z, p.h ?? 0, { mission: true, ...o }); if (c) this.bind(who, q); this.ents.push(q); return q; }
+  ped(who, p, o = {}) { p = pos(p); const c = CAST[who]; const q = new Ped(c ? c.model : who, p.x, p.z, p.h ?? 0, { mission: true, look: c ? c.look : gangLook(o.faction), ...o }); if (c) this.bind(who, q); this.ents.push(q); return q; }
   squad(models, faction, spots, o = {}) { return spots.map((s, i) => this.ped(models[i % models.length], s, { faction, mode: 'guard', weapon: Array.isArray(o.weapon) ? o.weapon[i % o.weapon.length] : (o.weapon || 'pistol'), passive: o.passive ?? true, hp: o.hp ?? 80, accuracy: o.accuracy ?? 0.8, ...o.extra })); }
   // a car full of gunmen that hunts the player, then bails out to fight on foot
   hitCar(type, p, models, faction, o = {}) {
