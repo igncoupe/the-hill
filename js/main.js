@@ -235,7 +235,7 @@ async function chopShop() {
   resume();
   if (v !== 0) return;
   Player.exitCar(); car.remove(); p.money += pay; G.audio.cash(); ui.toast(`Sold. +${money(pay)}`, 'cash');
-  if (on) { const pool = ['bavaro', 'ingol', 'monarch', 'toro', 'regale', 'aria', 'cab', 'mule', 'sentinel']; list[list.indexOf(car.type)] = pick(pool.filter(t => !list.includes(t))); }
+  if (on) { const pool = ['bavaro', 'ingol', 'monarch', 'toro', 'regale', 'aria', 'cab', 'mule', 'sentinel', 'stallion', 'demonio']; list[list.indexOf(car.type)] = pick(pool.filter(t => !list.includes(t))); }
   G.saveGame();
 }
 function collectRacket(k) { const amt = 300 + Math.floor(rand(0, 5)) * 100; G.player.money += amt; G.save.rackets['racket:' + k] = G.save.played + 420; G.audio.cash(); ui.toast(`Envelope collected. +${money(amt)}`, 'cash'); }

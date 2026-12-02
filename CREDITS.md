@@ -10,25 +10,27 @@ Street network, parks, named buildings and landmarks: © OpenStreetMap contribut
 - Animations: Microsoft Rocketbox (MIT), and Quaternius Universal Animation Library 1 and 2 (CC0, https://quaternius.itch.io), retargeted to the Rocketbox skeleton.
 
 ## Vehicles
-These models are licensed CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They were modified: rescaled, re-oriented, shadow planes removed, textures re-encoded, and repainted in game. In-game car names are invented.
-- `supercar_goblin.glb`: "Fictional supercar - V12 Goblin" by ollitei, CC-BY 4.0, https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786
-- `coupe_concept.glb`: "3D-Model_Affekta+ Deamon+2015+Concept" by greatone0506, CC-BY 4.0, https://sketchfab.com/3d-models/452cd113b13f4be38c75a43532713058
-- `sedan_modern.glb`: "Low Poly Car - Sedan" by Adam Glachan, CC-BY 4.0, https://sketchfab.com/3d-models/68fa9bba849c4208b667c4b1e84f1ec4
-- `sedan_american_80s.glb`: "American sedan (lowpoly)" by Zuckergelee, CC-BY 4.0, https://sketchfab.com/3d-models/1e3aa238b3e341989ff89a2c3c569ce0
-- `suv_sport.glb`: "*FREE* Lowpoly Generic SUV" by mk2design, CC-BY 4.0, https://sketchfab.com/3d-models/edc994ad28ed438cb365c0e0389ac177
-- `suv_sport_police.glb`: "*FREE* Lowpoly Generic SUV Police" by mk2design, CC-BY 4.0, https://sketchfab.com/3d-models/259fc16c23d548ba8d5802c563d8ebdc
-- `suv_luxury.glb`: "SUV" by ABBAS14, CC-BY 4.0, https://sketchfab.com/3d-models/b8ea5f41413f4c9baba3cbd38bfbc899
-- `van_old.glb`: "Van" by the Show Orange, CC-BY 4.0, https://sketchfab.com/3d-models/d366b99f7c4a4582b33d945286431cf5
-- `box_truck.glb`: "Truck" by ROY, CC-BY 4.0, https://sketchfab.com/3d-models/eda924f23ba04cd5b1e5160abf2320fa
-- `retro_gangstar.glb`: "GangStar" by Darkkostas25, CC-BY 4.0, https://sketchfab.com/3d-models/1b1658d2787144deb64c98e929e37dd2
-- `wagon_simple.glb`: "Car (LowPoly)" by Rafael Rodrigues, CC-BY 4.0, https://sketchfab.com/3d-models/53e5e7d88db542e998ba8f079900d8a2
-- `Taxi.glb`, `NormalCar1.glb`, `NormalCar2.glb`: Quaternius "Realistic Car Pack", CC0, https://quaternius.itch.io/lowpoly-cars (normals smoothed).
+These models are licensed CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They were modified: rescaled, re-oriented, wheels re-pivoted, textures re-encoded, emblems removed where present, and repainted in game. The titles below are the authors' own; in-game car names are invented.
+- `police_cruiser_80s.glb`: "80s Generic police car - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/61766c1e6e1e4b2b803c174f33433a74
+- `luxury_sedan_88.glb`: "88 American Sedan - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/8509a7f82665442592627940b7a1cfab
+- `sedan_midsize_80s.glb`: "80s Generic midsize sedan - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/e2678da920cc4be68dbc193727919ffb
+- `sedan_generic_1983.glb`: "Generic sedan 1983 - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/eea2763894544966b76463b0923266c0
+- `wagon_woodpanel_80s.glb`: "American 80s Station Wagon - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/680e4ad1090f4e738bbd46e618f3a01f
+- `taxi_checker.glb`: "Old Taxicab - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/9e8f92a215784f3d8aaaaeab1bef54c4
+- `van_panel.glb`: "Old Chevy van - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/09d718c9cf72401b8534d265a06a803f
+- `box_truck_light.glb`: "'90 Light Commercial Truck - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/663a0953c038434a918cb85725c88ffa
+- `rally_groupb_hatch.glb`: "Generic Group B Hatchback" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/d78bdfc34e024ac7926853f9ae863190
+- `hothatch_89.glb`: "Italian Group A '89 Hot Hatch - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/97b15b067111443ebe05840137b49c65
+- `muscle_71.glb`: "American Muscle '71 - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/955edc733c6d44fabc0ad7c246a15896
+- `gullwing_81.glb`: "DMC-12 '81 Custom - Low poly model" by Daniel Zhabotinsky, CC-BY 4.0, https://sketchfab.com/3d-models/ef6411864cd24046aad6ae75dbdb7ea7
+- `wedge_testa.glb`: "Testarossa" by dagtholander, CC-BY 4.0, https://sketchfab.com/3d-models/7bcceae8f461476883a5b182bfb15165
+- `german_coupe_m3.glb`: "BMW M3 E30" by Lexyc16, CC-BY 4.0, https://sketchfab.com/3d-models/81e322dbf656444d861e53e8b402c1db
 
 ## Textures and sky
 Poly Haven, CC0, https://polyhaven.com: red_brick, asphalt_02, concrete_floor_worn_001, leafy_grass, roof_slates_03, corrugated_iron_02, and others in `assets/tex/`; HDRIs kloofendal_48d_partly_cloudy_puresky and qwantani_dusk_2_puresky.
 
 ## Voices
-All dialogue is synthesized with Piper (https://github.com/OHF-Voice/piper1-gpl) using the `en_US-libritts_r-medium` voice model, which is trained on the LibriTTS-R corpus (CC BY 4.0). No real person's voice is imitated. Generated by `tools/gen_voices.py`.
+All dialogue is synthesized with Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M, Apache-2.0), using blends of its stock voices and a rule-based accent pass on the phonemes (New York / Italian-American, Italian and Irish). No real person's voice is imitated. Generated by `tools/gen_voices.py`.
 
 ## Engine
 three.js, MIT License, https://threejs.org.

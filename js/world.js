@@ -202,6 +202,16 @@ export function buildWorld(scene) {
       }
     }
   }
+  for (const nd of M.nodes) { // crosswalks on the bigger streets, stop bars on the side streets
+    const rs = nd.all.filter(l => l.e.cls >= 2 && l.e.cls <= 5); if (rs.length < 3) continue;
+    let wmax = 0, big = false; for (const l of rs) { wmax = Math.max(wmax, l.e.w); if (l.e.cls <= 4) big = true; }
+    for (const l of rs) {
+      const e = l.e, sgn = e.a === nd.id ? 1 : -1, fx = e.fx * sgn, fz = e.fz * sgn, d = wmax / 2 + 1.2; if (e.len < d * 2 + 6) continue;
+      const cx = nd.x + fx * d, cz = nd.z + fz * d;
+      if (big && e.cls <= 4) { const n = Math.floor((e.w - 0.8) / 1.1); for (let k = 0; k < n; k++) { const o = -e.w / 2 + 0.7 + k * 1.1; marks.strip(cx - fz * o, cz + fx * o, cx - fz * o + fx * 2.4, cz + fx * o + fz * 2.4, 0.5, 0, cWhite); } }
+      else { const o = e.oneway ? 0 : e.w / 4, hw = e.oneway ? e.w / 2 - 0.5 : e.w / 4 - 0.25; marks.strip(cx + fz * (o - hw) * -1 - fz * 0, cz - fx * (o - hw) * -1, cx + fz * (o + hw) * -1, cz - fx * (o + hw) * -1, 0.35, 0, cWhite); }
+    }
+  }
   for (const r of M.rails) for (let i = 2; i < r.length; i += 2) {
     areas2.strip(r[i - 2], r[i - 1], r[i], r[i + 1], 3.2, 0, col(0x4f463c));
     const dx = r[i] - r[i - 2], dz = r[i + 1] - r[i - 1], L = Math.hypot(dx, dz) || 1, ox = -dz / L * 0.72, oz = dx / L * 0.72;
@@ -379,6 +389,20 @@ export function buildWorld(scene) {
     const sm = blades.mesh(new THREE.MeshStandardMaterial({ map: atlas, vertexColors: true, roughness: 0.6, emissiveMap: atlas, emissive: 0xffffff, emissiveIntensity: 0.25, side: THREE.DoubleSide })); sm.castShadow = true; scene.add(sm);
     const hy = new THREE.InstancedMesh(hyG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.2 }), spots.length);
     spots.forEach((sp, i) => { m4.makeTranslation(sp[0], 0, sp[1]); hy.setMatrixAt(i, m4); }); hy.castShadow = true; hy.computeBoundingSphere(); scene.add(hy);
+  }
+
+  // ---- utility poles and wires down the alleys ----
+  {
+    const pts = [], wire = [];
+    for (const e of M.edges) {
+      if (e.cls !== CLS.alley || e.len < 30) continue;
+      const n = Math.max(1, Math.round(e.len / 42)); let prev = null;
+      for (let k = 0; k <= n; k++) { const t = (k + 0.5) / (n + 1), x = e.x0 + (e.x1 - e.x0) * t - e.fz * 2.6, z = e.z0 + (e.z1 - e.z0) * t + e.fx * 2.6; pts.push([x, z, Math.atan2(e.fx, e.fz)]); if (prev) for (const o of [-0.8, 0.8]) wire.push(prev[0] - e.fz * o, 8.5, prev[1] + e.fx * o, (prev[0] + x) / 2 - e.fz * o, 7.9, (prev[1] + z) / 2 + e.fx * o, (prev[0] + x) / 2 - e.fz * o, 7.9, (prev[1] + z) / 2 + e.fx * o, x - e.fz * o, 8.5, z + e.fx * o); prev = [x, z]; }
+    }
+    const pg = mergeGeometries([new THREE.CylinderGeometry(0.1, 0.14, 9, 6).translate(0, 4.5, 0), new THREE.BoxGeometry(2, 0.12, 0.12).translate(0, 8.5, 0), new THREE.BoxGeometry(1.4, 0.1, 0.1).translate(0, 7.7, 0)]);
+    const pm = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ color: 0x4a3c30, roughness: 1 }), pts.length);
+    pts.forEach((q0, i) => { q.setFromAxisAngle(yAxis, q0[2]); v3.set(q0[0], 0, q0[1]); sc.setScalar(1); m4.compose(v3, q, sc); pm.setMatrixAt(i, m4); }); pm.castShadow = true; pm.computeBoundingSphere(); scene.add(pm);
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3)); scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x1a1a1a })));
   }
 
   // ---- far backdrop: downtown skyline and the Arch, off to the east ----

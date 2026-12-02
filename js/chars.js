@@ -60,6 +60,7 @@ const STICKS = [[PEL, CHE], [CHE, HEA], [LSH, RSH], [LSH, CHE], [RSH, CHE], [LSH
   [LSH, LEL], [LEL, LHA], [RSH, REL], [REL, RHA], [LHI, LKN], [LKN, LFT], [RHI, RKN], [RKN, RFT]];
 const DRIVEN = [[HEA, CHE, HEA, 'Bip01_Head'], [LSH, LSH, LEL, 'Bip01_L_UpperArm'], [LEL, LEL, LHA, 'Bip01_L_Forearm'], [RSH, RSH, REL, 'Bip01_R_UpperArm'], [REL, REL, RHA, 'Bip01_R_Forearm'],
   [LHI, LHI, LKN, 'Bip01_L_Thigh'], [LKN, LKN, LFT, 'Bip01_L_Calf'], [RHI, RHI, RKN, 'Bip01_R_Thigh'], [RKN, RKN, RFT, 'Bip01_R_Calf']];
+const lensMat = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.08, metalness: 0.7 });
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4();
 const res = {};
 
@@ -77,7 +78,11 @@ export class Body {
     this.rag = null; this.talking = 0; this.prop = null;
     G.scene.add(this.root);
   }
-  dispose() { G.scene.remove(this.root); this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); }
+  dispose() {
+    G.scene.remove(this.root); this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root);
+    // free what belongs to this one person: the skeleton's bone texture, and the hat, glasses and weapon geometry
+    this.root.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); else if (o.isMesh) { o.geometry.dispose(); if (o.material.userData.own) o.material.dispose(); } });
+  }
   place(x, y, z, h) { this.root.position.set(x, y, z); this.root.rotation.set(0, h, 0); }
   // base = full-body loop; upper (optional) overrides the torso and arms.
   pose(base, upper = null, speed = 1) {
@@ -175,7 +180,7 @@ export class Body {
     const head = this.bones.Bip01_Head; this.root.updateWorldMatrix(true, true);
     const hp = head.getWorldPosition(new THREE.Vector3()), rp = this.root.position, eye = this.bones.Bip01_LEye && this.bones.Bip01_LEye.getWorldPosition(new THREE.Vector3());
     const top = eye ? eye.y + 0.122 : hp.y + 0.2; // crown of the head, measured from the eyes
-    const felt = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, envMapIntensity: 0.2 });
+    const felt = c => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, envMapIntensity: 0.2 }); m.userData.own = true; return m; };
     const put = (obj, x, y, z) => { obj.position.set(rp.x + x, y, rp.z + z); obj.rotation.y = this.root.rotation.y; G.scene.add(obj); obj.updateWorldMatrix(true, true); head.attach(obj); obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); };
     const fwd = eye ? (eye.z - rp.z - 0.085) / 0.45 : hp.z - rp.z; // centre of the skull, behind the eyes
     if (look.hat === 'fedora') {
@@ -194,7 +199,7 @@ export class Body {
     const le = this.bones.Bip01_LEye, re = this.bones.Bip01_REye;
     if (look.glasses && le && re) {
       const a = le.getWorldPosition(new THREE.Vector3()), b = re.getWorldPosition(new THREE.Vector3()), g = new THREE.Group();
-      const lens = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.08, metalness: 0.7 });
+      const lens = lensMat;
       for (const e of [a, b]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.032, 0.008), lens); l.position.set(e.x - rp.x, e.y, e.z - rp.z + 0.022); g.add(l); }
       const bar = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(a.x - b.x) + 0.05, 0.006, 0.006), lens); bar.position.set((a.x + b.x) / 2 - rp.x, a.y + 0.012, a.z - rp.z + 0.022); g.add(bar);
       for (const sd of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.006, 0.1), lens); arm.position.set((a.x + b.x) / 2 - rp.x + sd * (Math.abs(a.x - b.x) / 2 + 0.03), a.y + 0.01, a.z - rp.z - 0.03); g.add(arm); }
@@ -203,5 +208,5 @@ export class Body {
     }
   }
   // attach a weapon mesh (or null) to the right hand
-  hold(mesh) { if (this.prop) this.hand.remove(this.prop); this.prop = mesh; if (mesh) this.hand.add(mesh); }
+  hold(mesh) { if (this.prop) { this.hand.remove(this.prop); this.prop.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); } this.prop = mesh; if (mesh) this.hand.add(mesh); }
 }

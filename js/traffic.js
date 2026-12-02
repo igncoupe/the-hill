@@ -39,23 +39,23 @@ export function updateTraffic(dt) {
   let moving = 0, parked = 0, peds = 0;
   for (const c of G.cars) if (c.ambient) { if (c.ai) moving++; else parked++; }
   for (const q of G.peds) if (q.ambient && !q.dead) peds++;
-  if (moving < 13 * dens * G.traffic.cars) {
+  if (moving < 14 * dens * G.traffic.cars) {
     const s = laneSpotNear(px + p.vx * 4, pz + p.vz * 4, 150, 260);
     if (s && !inView(s.x, s.z) && !G.cars.some(c => dist(c.x, c.z, s.x, s.z) < 14)) {
-      let type = pick(TRAFFIC_MIX); if ((type === 'toro' || type === 'regale') && Math.random() < 0.6) type = 'aria';
+      let type = pick(TRAFFIC_MIX); if ((type === 'toro' || type === 'regale' || type === 'demonio') && Math.random() < 0.6) type = 'aria';
       if (s.e.cls === CLS.motorway && type === 'mule' && Math.random() < 0.5) type = 'cargo';
       const c = new Car(type, s.x, s.z, s.h); c.ambient = true; aiTraffic(c, s.from, s.to);
       const v = s.e.speed * 0.6; c.vx = Math.sin(s.h) * v; c.vz = Math.cos(s.h) * v; c.driverModel = pick(CIVS);
     }
   }
-  if (parked < 9 * G.traffic.cars) {
+  if (parked < 15 * G.traffic.cars) {
     const s = laneSpotNear(px, pz, 60, 230, e => e.cls === CLS.residential || e.cls === CLS.tertiary);
     if (s && !inView(s.x, s.z)) {
       const off = s.e.w / 2 - 1.0 - laneOffset(s.e), x = s.x - Math.cos(s.h) * off, z = s.z + Math.sin(s.h) * off;
       if (!G.cars.some(c => dist(c.x, c.z, x, z) < 7)) { let type = pick(TRAFFIC_MIX); if (type === 'cab' || type === 'mule') type = 'civet'; const c = new Car(type, x, z, s.h); c.ambient = true; c.ctl.handbrake = true; }
     }
   }
-  if (peds < 15 * dens * G.traffic.peds) {
+  if (peds < 20 * dens * G.traffic.peds) {
     const a = Math.random() * 6.283, d = rand(55, 120), ne = nearestEdge(px + Math.sin(a) * d, pz + Math.cos(a) * d, 70, e => e.cls >= 2 && e.cls <= 5);
     if (ne) {
       const side = Math.random() < 0.5 ? 1 : -1, x = ne.x - ne.e.fz * side * (ne.e.w / 2 + 1.6), z = ne.z + ne.e.fx * side * (ne.e.w / 2 + 1.6);

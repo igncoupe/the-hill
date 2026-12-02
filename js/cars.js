@@ -7,22 +7,23 @@ import { carVisual } from './carmodels.js';
 
 // accel m/s^2, top m/s, grip in g, mass relative
 export const CARS = {
-  sentinel: { name: 'Dearborn Sentinel', body: 'sedan', accel: 5.2, top: 40, grip: 0.95, mass: 1.1, hp: 110, value: 900, colors: [0xffffff, 0xcfc4ae, 0x9fb0c8, 0xb89a9a, 0x8a8a8a, 0x6f7f6a] },
-  aria: { name: 'Dearborn Aria', body: 'sedan2', accel: 5.4, top: 41, grip: 1.0, mass: 0.95, hp: 95, value: 1000, colors: [0x8a8f96, 0x2a3a52, 0x6a1f1f, 0xd8d8d8, 0x1c1c1e, 0x54634a] },
-  civet: { name: 'Kasai Civet', body: 'hatch', accel: 5.0, top: 38, grip: 1.0, mass: 0.8, hp: 85, value: 700, colors: [0xb23a2a, 0x2f6fb0, 0xe0e0e0, 0x3a3a3a, 0xd9b53a, 0x3f8a5a] },
-  pico: { name: 'Kasai Pico', body: 'hatch2', accel: 5.1, top: 39, grip: 1.0, mass: 0.85, hp: 85, value: 800, colors: [0xd8d8d8, 0x7a1f1f, 0x2a3a52, 0x3a3a3a, 0x9a9a9a] },
-  monarch: { name: 'Monarch Estate', body: 'suv', accel: 4.8, top: 39, grip: 0.85, mass: 1.4, hp: 130, value: 1500, colors: [0x333333] },
-  cargo: { name: 'Stallworth Cargo', body: 'van', accel: 4.0, top: 34, grip: 0.8, mass: 1.6, hp: 140, value: 1000, colors: [0xffffff] },
-  mule: { name: 'Mule Box Truck', body: 'truck', accel: 3.2, top: 30, grip: 0.75, mass: 2.8, hp: 240, value: 1800, colors: [0x1a2a8a, 0x8a1a1a, 0xe8e8e8, 0x2a6a3a] },
-  cab: { name: 'Gateway Cab', body: 'taxi', accel: 5.2, top: 40, grip: 0.95, mass: 1.0, hp: 100, value: 800, colors: [0xe0b020] },
-  cruiser: { name: 'Metro Interceptor', body: 'police', accel: 7.6, top: 52, grip: 1.12, mass: 1.25, hp: 150, value: 0, colors: [0x101114] },
-  bavaro: { name: 'Bavaro X-Sport', body: 'sport', accel: 8.6, top: 58, grip: 1.2, mass: 1.2, hp: 120, value: 4500, colors: [0x1a2a5a, 0x15161a, 0xe8e8e8, 0x8a8f96, 0x8a1220] },
-  ingol: { name: 'Ingol Quattra RS', body: 'sport2', accel: 8.9, top: 60, grip: 1.28, mass: 1.1, hp: 115, value: 5200, colors: [0x8a8f96, 0x15161a, 0x7a1a1a, 0x1f3a2e, 0xe8e8e8] },
-  toro: { name: 'Toro Furia', body: 'super', accel: 12.5, top: 82, grip: 1.42, mass: 0.95, hp: 90, value: 18000, colors: [0xe0b010, 0xc8102e, 0x2faa3a, 0xe86a10, 0xe8e8e8] },
-  demonio: { name: 'Toro Demonio', body: 'hyper', accel: 14, top: 90, grip: 1.5, mass: 0.95, hp: 90, value: 30000, colors: [0x101114] },
-  regale: { name: 'Regale Imperiale', body: 'luxury', accel: 6.6, top: 50, grip: 1.0, mass: 1.5, hp: 180, value: 9000, colors: [0x15161a, 0x1a1a2a, 0x3a0f14] },
+  sentinel: { name: 'Dearborn Sentinel', body: 'sedan', accel: 5.0, top: 40, grip: 0.92, mass: 1.15, hp: 110, value: 900, colors: [0xcfc4ae, 0x6a7f96, 0x7a2a22, 0xd8d8d8, 0x2a2a2c, 0x54634a, 0x8a6a3a] },
+  aria: { name: 'Dearborn Aria', body: 'sedan2', accel: 5.2, top: 41, grip: 0.96, mass: 1.0, hp: 100, value: 1000, colors: [0x8a8f96, 0x2a3a52, 0x6a1f1f, 0xd8d8d8, 0x1c1c1e, 0x54634a] },
+  civet: { name: 'Kasai Civet', body: 'hatch', accel: 5.6, top: 41, grip: 1.05, mass: 0.85, hp: 85, value: 800, colors: [0xb23a2a, 0x2f6fb0, 0xe0e0e0, 0x3a3a3a, 0xd9b53a, 0x3f8a5a] },
+  pico: { name: 'Kasai Civet', body: 'hatch', accel: 5.6, top: 41, grip: 1.05, mass: 0.85, hp: 85, value: 800, colors: [0xd8d8d8, 0x7a1f1f, 0x2a3a52, 0x3a3a3a, 0x9a9a9a] },
+  monarch: { name: 'Monarch Estate', body: 'wagon', accel: 4.6, top: 38, grip: 0.86, mass: 1.35, hp: 130, value: 1500, colors: [0x2f5a3a, 0xe8e0c8, 0x6a2a22, 0x2a3a52, 0x8a6a3a] },
+  cargo: { name: 'Stallworth Cargo', body: 'van', accel: 4.0, top: 34, grip: 0.8, mass: 1.6, hp: 140, value: 1000, colors: [0xe8e8e8, 0x2a2a2c, 0x6a4a2a, 0x2a3a52] },
+  mule: { name: 'Mule Box Truck', body: 'truck', accel: 3.2, top: 30, grip: 0.75, mass: 2.8, hp: 240, value: 1800, colors: [0xe8e8e8, 0x1a2a8a, 0x8a1a1a, 0x2a6a3a] },
+  cab: { name: 'Gateway Cab', body: 'taxi', accel: 4.8, top: 38, grip: 0.9, mass: 1.2, hp: 110, value: 800, colors: [0xe0b020] },
+  cruiser: { name: 'Metro Police Cruiser', body: 'police', accel: 7.4, top: 50, grip: 1.08, mass: 1.3, hp: 150, value: 0, colors: [0x101114] },
+  bavaro: { name: 'Bavaro 325', body: 'sport', accel: 8.2, top: 56, grip: 1.2, mass: 1.0, hp: 110, value: 4500, colors: [0x1a2a5a, 0x15161a, 0xe8e8e8, 0x8a8f96, 0x8a1220, 0x6a3a22] },
+  ingol: { name: 'Ingol Quattra', body: 'rally', accel: 8.8, top: 57, grip: 1.3, mass: 0.95, hp: 110, value: 5200, colors: [0xe8e8e8, 0x15161a, 0x7a1a1a, 0xd9b53a, 0x8a8f96] },
+  toro: { name: 'Toro Furia', body: 'super', accel: 12, top: 78, grip: 1.4, mass: 1.0, hp: 90, value: 18000, colors: [0xc8102e, 0xe0b010, 0xe8e8e8, 0x15161a] },
+  demonio: { name: 'Argento DMX', body: 'gullwing', accel: 9.5, top: 62, grip: 1.25, mass: 1.05, hp: 100, value: 12000, colors: [0xa8acb0] },
+  regale: { name: 'Regale Imperiale', body: 'luxury', accel: 6.2, top: 48, grip: 0.98, mass: 1.5, hp: 180, value: 9000, colors: [0x15161a, 0x1a1a2a, 0x3a0f14, 0xd8d0c0] },
+  stallion: { name: 'Brawn Stallion', body: 'muscle', accel: 9.4, top: 60, grip: 1.05, mass: 1.25, hp: 120, value: 4000, colors: [0x15161a, 0xb23a2a, 0xd9b53a, 0x2a3a6a, 0xe8e8e8] },
 };
-export const TRAFFIC_MIX = ['sentinel', 'sentinel', 'aria', 'aria', 'civet', 'civet', 'pico', 'pico', 'monarch', 'cargo', 'cab', 'mule', 'bavaro', 'ingol', 'sentinel', 'aria', 'regale', 'toro'];
+export const TRAFFIC_MIX = ['sentinel', 'sentinel', 'sentinel', 'aria', 'aria', 'aria', 'civet', 'civet', 'monarch', 'monarch', 'cargo', 'cab', 'mule', 'bavaro', 'ingol', 'stallion', 'stallion', 'regale', 'toro', 'demonio'];
 
 const res = {};
 G.cars = [];
@@ -40,7 +41,7 @@ export class Car {
     this.invuln = false; this.locked = false; this.mission = false; this.lastHitBy = null; this.stuckT = 0; this.revT = 0; this.age = 0;
     G.cars.push(this); this.sync(0);
   }
-  remove() { G.scene.remove(this.mesh); const i = G.cars.indexOf(this); if (i >= 0) G.cars.splice(i, 1); this.removed = true; if (G.player && G.player.car === this) G.player.car = null; }
+  remove() { if (this.removed) return; G.scene.remove(this.mesh); this.vis.dispose(); const i = G.cars.indexOf(this); if (i >= 0) G.cars.splice(i, 1); this.removed = true; if (G.player && G.player.car === this) G.player.car = null; }
   get fx() { return Math.sin(this.h); } get fz() { return Math.cos(this.h); }
   // circle centres along the body used for collision
   circle(i, out) { const o = (i - 1) * (this.L / 2 - this.r); out.x = this.x + this.fx * o; out.z = this.z + this.fz * o; return out; }
