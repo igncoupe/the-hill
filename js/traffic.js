@@ -1,7 +1,7 @@
 // The living city: ambient traffic and pedestrians around the player, the police and wanted level, and pickups.
 import * as THREE from 'three';
 import { G, clamp, rand, pick, dist, angDiff } from './util.js';
-import { M, CLS, nearestEdge, lanePoint, lineOfSight, at, road } from './map.js';
+import { M, CLS, nearestEdge, lanePoint, lineOfSight, at, road, laneOffset } from './map.js';
 import { Car, CARS, TRAFFIC_MIX, aiTraffic, aiChase, aiStop, laneSpotNear } from './cars.js';
 import { Ped, hitscan } from './peds.js';
 
@@ -51,7 +51,7 @@ export function updateTraffic(dt) {
   if (parked < 9 * G.traffic.cars) {
     const s = laneSpotNear(px, pz, 60, 230, e => e.cls === CLS.residential || e.cls === CLS.tertiary);
     if (s && !inView(s.x, s.z)) {
-      const off = s.e.w / 4 - 1.15, x = s.x - Math.cos(s.h) * off, z = s.z + Math.sin(s.h) * off;
+      const off = s.e.w / 2 - 1.0 - laneOffset(s.e), x = s.x - Math.cos(s.h) * off, z = s.z + Math.sin(s.h) * off;
       if (!G.cars.some(c => dist(c.x, c.z, x, z) < 7)) { let type = pick(TRAFFIC_MIX); if (type === 'cab' || type === 'mule') type = 'civet'; const c = new Car(type, x, z, s.h); c.ambient = true; c.ctl.handbrake = true; }
     }
   }

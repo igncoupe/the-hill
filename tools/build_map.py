@@ -169,10 +169,10 @@ def fill_road(a, b, half):
         px, pz = a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n
         for di in range(-m, m + 1):
             for dj in range(-m, m + 1):
-                if (di * RES) ** 2 + (dj * RES) ** 2 <= (half + 0.8) ** 2: gset(px + di * RES, pz + dj * RES, 1)
+                if (di * RES) ** 2 + (dj * RES) ** 2 <= half ** 2: gset(px + di * RES, pz + dj * RES, 1)
 for a, b, ri in edges:
     w = roads[ri][2]; cls = roads[ri][1]
-    fill_road(gnodes[a], gnodes[b], w / 2 + (0.6 if cls == 6 else 3.4 if cls >= 2 else 2))
+    fill_road(gnodes[a], gnodes[b], w / 2 + (0.6 if cls == 6 else 2.2 if cls >= 2 else 2))
 
 def area(poly): return abs(sum(poly[k][0] * poly[(k + 1) % len(poly)][1] - poly[(k + 1) % len(poly)][0] * poly[k][1] for k in range(len(poly)))) / 2
 def centroid(poly): return (sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly))
@@ -322,13 +322,14 @@ for ei in order:
             zone = zone_at(mx + nxv * 22, mz + nzv * 22)
             if zone == 'res' and cls <= 3 and random.random() < 0.75: zone = 'commercial'
             if zone == 'res': fw, fd, sb, h, st, gap = 6.5 + random.random() * 1.8, 10.5 + random.random() * 5, 3.2 + random.random() * 1.5, (3.6 if random.random() < 0.4 else 6.6), 0, 2 + random.random() * 1.6
-            elif zone == 'commercial': fw, fd, sb, h, st, gap = 9 + random.random() * 9, 14 + random.random() * 6, 0.4, 6.6 + random.randint(0, 2) * 3.3, 1, (0 if random.random() < 0.7 else 5)
+            elif zone == 'commercial': fw, fd, sb, h, st, gap = 9 + random.random() * 9, 14 + random.random() * 6, 1.0, 6.6 + random.randint(0, 2) * 3.3, 1, (0 if random.random() < 0.7 else 5)
             else: fw, fd, sb, h, st, gap = 24 + random.random() * 22, 20 + random.random() * 14, 6, 7 + random.random() * 5, 2, 8 + random.random() * 10
             if s + fw > L - 3: break
             off = w / 2 + 3.6 + sb + fd / 2
             cx, cz = mx + fx * fw / 2 + nxv * off, mz + fz * fw / 2 + nzv * off
-            if inside((cx, cz)) and rect_free(cx, cz, fw, fd, ang, 0.9):
-                rect_mark(cx, cz, fw, fd, ang)
+            # local x of the test rectangle is across the street, local z runs along it
+            if inside((cx, cz)) and rect_free(cx, cz, fd, fw, ang, 0.6):
+                rect_mark(cx, cz, fd, fw, ang)
                 # angle faces the street: front is toward -n
                 face = math.atan2(-nxv, -nzv)
                 houses.append([round(cx, 1), round(cz, 1), round(fw, 1), round(fd, 1), round(face, 3), round(h, 1), st, random.randint(0, 9)])
@@ -336,7 +337,7 @@ for ei in order:
                     tx, tz = cx + nxv * (fd / 2 + 4 + random.random() * 5), cz + nzv * (fd / 2 + 4 + random.random() * 5)
                     if gget(tx, tz) == 0: trees.append([round(tx, 1), round(tz, 1), round(0.8 + random.random() * 0.6, 2)])
                 s += fw + gap
-            else: s += 3
+            else: s += 2.5
     # street lamps and street trees
     n = int(L / 34)
     for k in range(1, n + 1):

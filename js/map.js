@@ -102,10 +102,12 @@ export function route(x, z, tx, tz) {
 export function lanePoint(a, b, s, out = {}) {
   const A = M.nodes[a], l = A.all.find(q => q.to === b), e = l.e;
   const sgn = e.a === a ? 1 : -1, fx = e.fx * sgn, fz = e.fz * sgn;
-  const off = e.oneway ? 0 : e.w / 4;
+  const off = laneOffset(e);
   out.x = A.x + fx * s - fz * off; out.z = A.z + fz * s + fx * off; out.h = Math.atan2(fx, fz); out.len = e.len; out.e = e;
   return out;
 }
+// Distance of the driving lane from the centre line. Narrow streets drive nearer the middle, leaving the kerb for parked cars.
+export const laneOffset = e => e.oneway ? 0 : e.cls >= 4 ? Math.min(e.w / 4, e.w / 2 - 3.3) : e.w / 4;
 export function streetAt(x, z) { const n = nearestEdge(x, z, 40); return n ? n.e.name : ''; }
 export const groundY = () => 0;
 
@@ -240,7 +242,7 @@ function frontage(x, z, out) { // LOC for a door at x,z facing heading `out`
   if (!ne) throw new Error(`no road near place at ${x},${z}`);
   const e = ne.e, side = ((x - ne.x) * -e.fz + (z - ne.z) * e.fx) > 0 ? 1 : -1; // which side of the street we are on
   // lane nearest us: traffic direction keeps us on its right
-  const dir = side > 0 ? 1 : -1, off = e.oneway ? 0 : e.w / 4;
+  const dir = side > 0 ? 1 : -1, off = e.w / 2 - 1.0; // parked at the kerb on our side
   const fx = e.fx * (e.oneway ? 1 : dir), fz = e.fz * (e.oneway ? 1 : dir);
   return { x, z, out, rx: ne.x + (x - ne.x) / ne.d * off, rz: ne.z + (z - ne.z) / ne.d * off, rh: Math.atan2(fx, fz), street: e.name };
 }

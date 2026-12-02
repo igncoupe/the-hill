@@ -94,7 +94,6 @@ export class Car {
         }
       }
     }
-    if (!(this.x === this.x && this.vx === this.vx && this.h === this.h)) throw new Error(`car state is NaN: ${this.type} ai=${this.ai && this.ai.mode} driver=${this.driver} ctl=${JSON.stringify(c)} vf=${vf} vl=${vl} w=${this.w} steer=${this.steer} wb=${this.wb} L=${this.L} W=${this.W} acc=${acc}`);
     this.pitch = damp(this.pitch, clamp(-acc * 0.006, -0.05, 0.05), 6, dt);
     this.roll = damp(this.roll, clamp(this.w * vf * 0.004, -0.07, 0.07), 6, dt);
     this.spin += vf / 0.33 * dt;
@@ -191,6 +190,9 @@ function steerTo(car, tx, tz, speed, dt, reckless) {
       if (f > 0 && f < look + car.L / 2 && l < car.W / 2 + 0.7) { block = true; break; }
     }
   }
+  // patience runs out: pull around whatever is stopped in the lane
+  if (block && !reckless) { ai.waitT = (ai.waitT || 0) + dt; if (ai.waitT > 4) { ai.passT = 5; ai.waitT = 0; } } else ai.waitT = 0;
+  if (ai.passT > 0) { ai.passT -= dt; block = false; c.steer = clamp(c.steer - 0.35, -1, 1); want = Math.min(want, 5); }
   if (block && !reckless) want = 0;
   const vf = car.vf;
   if (vf < want - 0.5) { c.throttle = clamp((want - vf) / 4, 0.25, 1); c.brake = 0; }

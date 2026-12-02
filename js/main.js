@@ -33,6 +33,7 @@ const camera = G.camera = new THREE.PerspectiveCamera(62, 1, 0.3, 12000);
 function resize() { const q = G.settings.quality; renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.5, 2][q]) * (q === 0 ? 0.7 : 1)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 initInput(canvas);
+const lockPointer = () => { const r = canvas.requestPointerLock?.(); if (r && r.catch) r.catch(() => {}); };
 
 // ---------- loading ----------
 const QUOTES = ['"Same bricks, same saints, same sins."', '"A family is not the men with the guns. It is the bread, the weddings, the funerals."', '"Numbers don\'t lie. People do."', '"He smiles like a butcher counts ribs."', '"The bread only rises if you give it time."', 'The Hill, St. Louis. Forty blocks of brick bungalows, bocce courts and red-white-and-green fire hydrants.'];
@@ -45,6 +46,7 @@ async function boot() {
   const env = new RGBELoader().loadAsync('assets/hdri/kloofendal_48d_partly_cloudy_puresky_1k.hdr').then(t => { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose(); });
   await Promise.all([tex, env, Chars.loadCharacters(f => { prog.chars = f; setProg(); }), CarModels.loadCars(f => { prog.cars = f; setProg(); })]);
   World.buildWorld(scene); initFx(scene); UI.initUI(); buildMarkers();
+  G.headlight = new THREE.SpotLight(0xfff1d8, 0, 70, 0.55, 0.7, 1.2); scene.add(G.headlight, G.headlight.target);
   prog.world = 1; setProg();
   G.save = loadSave();
   const sp = G.save.pos || at('safehouse', 3, 0);
@@ -94,7 +96,7 @@ async function startPlay(fresh) {
   if (fresh) { localStorage.removeItem('thehill.save'); G.save = NEW_SAVE(); applySave(); const d = at('depot', 3, 0); const p = G.player; p.x = d.x; p.z = d.z; G.stats = {}; }
   Audio_.setMusic(null); G.mode = 'play'; ui.showHud(true); ui.setWanted(0);
   refreshActivities(); Missions.refreshStarter();
-  canvas.requestPointerLock?.();
+  lockPointer();
   await ui.fade(false, 600);
   if (fresh) Missions.startMission(MISSIONS[0]);
   else ui.help('Follow the lettered blip on your map to the next job. Press <b>M</b> or <b>Back</b> for the full map.');
@@ -128,7 +130,7 @@ async function pauseMenu() {
     if (v === 5) { G.saveGame(true); await ui.fade(true, 400); G.mode = 'title'; ui.fade(false, 400); titleMenu(); return; }
     break;
   }
-  resume(); Audio_.pauseVoice(false); canvas.requestPointerLock?.();
+  resume(); Audio_.pauseVoice(false); lockPointer();
 }
 function mapScreen() { return new Promise(r => { ui.showMap(true); const prev = G.mode; G.mode = 'map'; G.closeMap = () => { ui.showMap(false); G.mode = prev; G.closeMap = null; r(); }; }); }
 
@@ -166,7 +168,7 @@ let acts = [];
 function refreshActivities() {
   for (const a of acts) { Missions.removeBlip(a.blip); Missions.removeMarker(a.mark); } acts = [];
   const u = G.save.unlocks;
-  const add = (key, p, o) => { const a = { key, p, r: o.r ?? 1.6, car: o.car, foot: o.foot, enter: o.enter, cool: 0 }; a.blip = Missions.addBlip(p, { color: o.color, icon: o.icon, label: o.label }); a.mark = Missions.addMarker(p, a.r, o.color3 ?? 0x5fb3ff); acts.push(a); };
+  const add = (key, p, o) => { const a = { key, p, r: o.r ?? 1.6, car: o.car, foot: o.foot, enter: o.enter, used: true }; a.blip = Missions.addBlip(p, { color: o.color, icon: o.icon, label: o.label }); a.mark = Missions.addMarker(p, a.r, o.color3 ?? 0x5fb3ff); acts.push(a); };
   if (u.safehouse) add('safehouse', at('safehouse', 2, 0), { color: '#7bd67f', icon: 'H', label: 'Safehouse: save and rest', foot: true, enter: safehouse, color3: 0x7bd67f });
   if (u.guns) add('guns', at('guns', 2, 0), { color: '#cfcfcf', icon: 'A', label: 'Hill Arms & Tackle: weapons', foot: true, enter: gunShop, color3: 0xcfcfcf });
   if (u.respray) add('respray', road('respray'), { color: '#5fd3ff', icon: 'P', label: 'Paint & Body: repair, respray, lose the cops ($150)', car: true, r: 3.5, enter: respray, color3: 0x5fd3ff });
@@ -182,14 +184,13 @@ function updateActivities(dt) {
   if (Missions.currentMission() || G.mode !== 'play') return;
   const p = G.player;
   for (const a of acts) {
-    a.cool -= dt;
     if (a.key.startsWith('racket:')) { const ready = (G.save.rackets[a.key] || 0) <= G.save.played; a.mark.hidden = !ready; a.blip.hidden = !ready; if (!ready) continue; }
     const d = dist(p.x, p.z, a.p.x, a.p.z);
-    if (d < a.r + (p.car ? 1.5 : 0.2) && a.cool <= 0 && !p.dead) {
-      if (a.car && (!p.car || p.car.speed > 3)) { if (!p.car) ui.prompt('Come back in a car.'); continue; }
-      if (a.foot && p.car) continue;
-      a.cool = 3; a.enter(a);
-    } else if (d > a.r + 3) a.cool = Math.min(a.cool, 0);
+    if (d > a.r + 2.5) { a.used = false; continue; } // step out of the ring before it can fire again
+    if (a.used || p.dead || d > a.r + (p.car ? 1.5 : 0.2)) continue;
+    if (a.car && (!p.car || p.car.speed > 3)) { if (!p.car) ui.prompt('Come back in a car.'); continue; }
+    if (a.foot && p.car) continue;
+    a.used = true; a.enter(a);
   }
 }
 const resume = () => { if (G.mode === 'paused') G.mode = 'play'; };
@@ -308,6 +309,7 @@ function step(dt) {
     simulate(dt, G.mode === 'play');
     const p = G.player; focus.set(p.x, 0, p.z); if (G.mode === 'cutscene') focus.copy(camera.position).setY(0);
     World.updateSky(dt, focus); Audio_.updateAudio(dt); UI.updateHud(dt); updateMarkers();
+    { const c = p.car, hl = G.headlight; if (c && !c.dead) { const fx = Math.sin(c.h), fz = Math.cos(c.h); hl.position.set(c.x + fx * c.L * 0.4, 0.9, c.z + fz * c.L * 0.4); hl.target.position.set(c.x + fx * 30, 0, c.z + fz * 30); hl.intensity = G.world.nightF * 2600; } else hl.intensity = 0; }
     if (p.dead && !G.respawning && !Missions.currentMission() && G.mode === 'play') G.respawn();
     if (G.busted && !G.respawning && !Missions.currentMission() && G.mode === 'play') G.respawn();
   }

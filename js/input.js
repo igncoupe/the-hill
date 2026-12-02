@@ -27,7 +27,7 @@ export function initInput(canvas) {
   addEventListener('blur', () => { keys.clear(); mouseL = mouseR = false; });
   canvas.addEventListener('mousedown', e => {
     lastDevice = 'kb';
-    if (G.mode === 'play' && document.pointerLockElement !== canvas) { canvas.requestPointerLock(); return; }
+    if (G.mode === 'play' && document.pointerLockElement !== canvas) { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); return; }
     if (e.button === 0) { mouseL = true; mouseLEdge = true; }
     if (e.button === 2) mouseR = true;
   });

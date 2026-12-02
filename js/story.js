@@ -582,7 +582,7 @@ export const MISSIONS = [
       const tcar = m.car('sentinel', road('meat', 10), { color: 0x8a8a8a, invuln: true }); tcar.locked = true; tcar.driver = 'ai'; aiStop(tcar);
       await m.goto(road('meat', -40), { r: 14, text: 'Drive to <b>Lombardo Meat Packing</b> on Manchester.' });
       m.say('a').catch(() => {});
-      const g = road('garden'); aiGoto(tcar, g.x, g.z, { speed: 0.85 });
+      const g = road('garden'); aiGoto(tcar, g.x, g.z, { speed: 1.4 });
       const b = m.blip(tcar, { color: '#5fb3ff' }); m.obj('Tail the <b>grey sedan</b>. Keep your distance, but don\'t lose it.');
       let spot = 0, lost = 0; m.meter('Spotted', () => spot);
       m.failIf(() => { const d = far(P(), tcar), dt = G.dt; if (d < 20) spot += dt * 0.4; else spot = Math.max(0, spot - dt * 0.12); if (d > 150) lost += dt; else lost = 0; return spot >= 1; }, 'They spotted you.');

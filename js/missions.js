@@ -38,11 +38,11 @@ export async function playCutscene(id, def) {
   const ids = def.cast.split(' '), n = ids.length, actors = {};
   ids.forEach((cid, i) => {
     // stand in an arc, facing the middle
-    const a = bh + Math.PI / 2 + (n === 1 ? 0 : (i / (n - 1) - 0.5) * Math.min(2.6, 1.1 * n)) + (n === 2 ? 0 : 0), r = n === 1 ? 0 : n === 2 ? 0.95 : 1.35;
-    const ang = n === 2 ? bh + Math.PI / 2 + i * Math.PI : bh + Math.PI + (i / (n - 1) - 0.5) * 2.4;
+    const r = n === 1 ? 0 : n === 2 ? 0.95 : 1.35;
+    const ang = n === 1 ? bh : n === 2 ? bh + Math.PI / 2 + i * Math.PI : bh + Math.PI + (i / (n - 1) - 0.5) * 2.4;
     let x = C.x + Math.sin(ang) * r, z = C.z + Math.cos(ang) * r;
     const custom = def.pos && def.pos[cid]; if (custom) { const q = at({ x: base.x, z: base.z, out: bh }, custom[0], custom[1]); x = q.x; z = q.z; }
-    const face = Math.atan2(C.x - x, C.z - z);
+    const face = n === 1 ? bh + Math.PI : Math.atan2(C.x - x, C.z - z);
     let ped;
     if (cid === 'vin') { ped = p; if (p.ragdolled) p.body.recover(); p.getupT = 0; p.x = x; p.z = z; p.h = face; p.vx = p.vz = 0; p.moveSpeed = 0; p.aiming = false; p.faceTo = face; p.stance = null; p.body.root.visible = true; }
     else { const c = CAST[cid]; if (!c) throw new Error('unknown cast member ' + cid); ped = new Ped(c.model, x, z, face, { faction: 'civ', mode: 'stand', invuln: true, mission: true }); ped.ai.face = face; ped.csActor = true; }

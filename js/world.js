@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { G, clamp, lerp, rng } from './util.js';
 import { M, CLS, BOUNDS } from './map.js';
+import { mergeGeometries } from '../lib/jsm/utils/BufferGeometryUtils.js';
 
 // ---------- geometry builder ----------
 class Builder {
@@ -60,7 +61,7 @@ class Builder {
 // ---------- photo textures (Poly Haven, CC0) ----------
 const TEX = {};
 export async function loadTextures() {
-  const L = new THREE.TextureLoader(), names = ['grass', 'asphalt', 'concrete', 'brick_red', 'corrugated_metal', 'roof_slates'];
+  const L = new THREE.TextureLoader(), names = ['grass', 'asphalt', 'concrete', 'brick_red', 'brick_worn', 'corrugated_metal', 'roof_slates'];
   await Promise.all(names.flatMap(n => ['diff', 'nor'].map(async k => { const t = await L.loadAsync(`assets/tex/${n}_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (k === 'diff') t.colorSpace = THREE.SRGBColorSpace; TEX[`${n}_${k}`] = t; })));
 }
 const rep = (t, r) => { const c = t.clone(); c.repeat.set(r, r); c.needsUpdate = true; return c; };
@@ -82,10 +83,10 @@ function noiseTex() {
 }
 // 2 windows x 2 floors of brick wall. Light brick so vertex colours can tint it.
 // 2 windows x 2 floors of wall: real brick photo with windows painted over it. mode: 'diff' | 'nor' | 'emit'
-function brickTex(mode) {
+function brickTex(mode, base = 'brick_red') {
   const t = canvasTex(1024, 1024, (g, w, h) => {
     if (mode === 'emit') { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); }
-    else { const img = TEX[mode === 'nor' ? 'brick_red_nor' : 'brick_red_diff'].image; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) g.drawImage(img, x * 256, y * 256, 256, 256); if (mode === 'diff') { g.fillStyle = 'rgba(255,240,225,0.18)'; g.fillRect(0, 0, w, h); } }
+    else { const img = TEX[base + (mode === 'nor' ? '_nor' : '_diff')].image, n = base === 'brick_red' ? 4 : 2, sz = 1024 / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) g.drawImage(img, x * sz, y * sz, sz, sz); if (mode === 'diff') { g.fillStyle = 'rgba(255,240,225,0.18)'; g.fillRect(0, 0, w, h); } }
     for (let fy = 0; fy < 2; fy++) for (let fx = 0; fx < 2; fx++) {
       const x = fx * 512 + 156, y = fy * 512 + 104, ww = 200, hh = 300;
       if (mode === 'emit') {
@@ -113,6 +114,15 @@ function glassTex(emissive) {
       if (emissive) { if (R() < 0.3) { g.fillStyle = R() < 0.5 ? '#ffe2b0' : '#cfe4ff'; g.fillRect(x * 64 + 5, y * 64 + 8, 54, 44); } }
       else { const v = 40 + R() * 30; g.fillStyle = `rgb(${v},${v + 22},${v + 42})`; g.fillRect(x * 64 + 4, y * 64 + 6, 56, 48); g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(x * 64 + 4, y * 64 + 6, 56, 12); }
     }
+  });
+}
+// one bay of storefront: big window, a door, dark trim
+function shopTex(emissive) {
+  return canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = emissive ? '#000' : '#16191c'; g.fillRect(0, 0, w, h);
+    const pane = (x, y, ww, hh) => { if (emissive) { const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, '#6b5a3a'); gr.addColorStop(1, '#b08a4a'); g.fillStyle = gr; } else { const gr = g.createLinearGradient(x, y, x + ww, y + hh); gr.addColorStop(0, '#3a4a58'); gr.addColorStop(0.5, '#1a222b'); gr.addColorStop(1, '#2c3844'); g.fillStyle = gr; } g.fillRect(x, y, ww, hh); if (!emissive) { g.fillStyle = 'rgba(255,255,255,0.07)'; g.beginPath(); g.moveTo(x, y + hh); g.lineTo(x + ww * 0.5, y); g.lineTo(x + ww * 0.7, y); g.lineTo(x + ww * 0.2, y + hh); g.fill(); } };
+    pane(14, 22, 300, 178); pane(14, 6, 300, 10); pane(350, 30, 130, 220); pane(350, 6, 130, 18);
+    if (!emissive) { g.fillStyle = '#0c0d0e'; g.fillRect(0, 204, 330, 52); g.fillStyle = '#b8a070'; g.fillRect(462, 140, 8, 34); g.strokeStyle = '#2a2d30'; g.lineWidth = 6; g.strokeRect(14, 22, 300, 178); g.strokeRect(350, 30, 130, 220); }
   });
 }
 function metalTex() {
@@ -153,11 +163,12 @@ export function buildWorld(scene) {
   const flatM = (k, map, nor, r) => new THREE.MeshStandardMaterial({ vertexColors: true, map: map ? rep(map, r) : noise, normalMap: nor ? rep(nor, r) : null, roughness: 0.95, metalness: 0, envMapIntensity: 0.35, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k * 4 });
   const mats = W.mats = {
     brick: new THREE.MeshStandardMaterial({ vertexColors: true, map: brickTex('diff'), normalMap: brickTex('nor'), emissiveMap: brickTex('emit'), emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.92, envMapIntensity: 0.3 }),
+    brick2: new THREE.MeshStandardMaterial({ vertexColors: true, map: brickTex('diff', 'brick_worn'), normalMap: brickTex('nor', 'brick_worn'), emissiveMap: brickTex('emit'), emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.92, envMapIntensity: 0.3 }),
     glass: new THREE.MeshStandardMaterial({ vertexColors: true, map: glassTex(false), emissiveMap: glassTex(true), emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.18, metalness: 0.6, envMapIntensity: 1 }),
     metal: new THREE.MeshStandardMaterial({ vertexColors: true, map: rep(TEX.corrugated_metal_diff, 2.2), normalMap: rep(TEX.corrugated_metal_nor, 2.2), roughness: 0.6, metalness: 0.35, envMapIntensity: 0.5 }),
     plain: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.3 }),
     roof: new THREE.MeshStandardMaterial({ vertexColors: true, map: rep(TEX.roof_slates_diff, 2), normalMap: rep(TEX.roof_slates_nor, 2), roughness: 0.85, envMapIntensity: 0.3 }),
-    shop: new THREE.MeshStandardMaterial({ color: 0x1c242c, roughness: 0.12, metalness: 0.7, emissive: 0xffd9a0, emissiveIntensity: 0 }),
+    shop: new THREE.MeshStandardMaterial({ map: shopTex(false), emissiveMap: shopTex(true), roughness: 0.15, metalness: 0.55, emissive: 0xffffff, emissiveIntensity: 0, envMapIntensity: 1 }),
   };
   // ---- ground layers ----
   const ground = new Builder(), areasB = new Builder(), areas2 = new Builder(), walk = new Builder(), roadB = new Builder(), marks = new Builder();
@@ -205,7 +216,7 @@ export function buildWorld(scene) {
   for (const b of M.buildings) {
     const P = b.poly, n = P.length, x0 = P[0][0], z0 = P[0][1];
     const kind = b.kind;
-    const mat = kind === 'tower' ? 'glass' : (kind === 'warehouse' || kind === 'industrial' || kind === 'garage') ? 'metal' : 'brick';
+    const mat = kind === 'tower' ? 'glass' : (kind === 'warehouse' || kind === 'industrial' || kind === 'garage') ? 'metal' : (b.color % 3 === 1 && b.rgb === undefined && kind !== 'church') ? 'brick2' : 'brick';
     const pal = mat === 'glass' ? TOWER : mat === 'metal' ? METAL : BRICK;
     const c = b.rgb !== undefined ? col(b.rgb).lerp(col(0xffffff), mat === 'glass' ? 0 : 0.55) : kind === 'church' ? col(0xfff0e0) : kind === 'mansion' ? col(0xfff6e8) : pal[b.color % pal.length];
     const wb = B(x0, z0, mat), rb = B(x0, z0, 'plain'), gb = B(x0, z0, 'roof');
@@ -217,7 +228,7 @@ export function buildWorld(scene) {
       const nx = (q[1] - p[1]) / len * s, nz = -(q[0] - p[0]) / len * s;
       const a = s > 0 ? q : p, d = s > 0 ? p : q; // order so the quad is CCW from outside
       let uv;
-      if (mat === 'brick') uv = [0, 0, Math.max(1, Math.round(len / 3.4)) / 2, floors / 2];
+      if (mat === 'brick' || mat === 'brick2') uv = [0, 0, Math.max(1, Math.round(len / 3.4)) / 2, floors / 2];
       else if (mat === 'glass') uv = [0, 0, Math.max(1, Math.round(len / 3)) / 4, floors / 4];
       else uv = [0, 0, len / 6, b.h / 6];
       wb.quad([a[0], 0, a[1]], [d[0], 0, d[1]], [d[0], b.h, d[1]], [a[0], b.h, a[1]], [nx, 0, nz], uv, c);
@@ -233,17 +244,17 @@ export function buildWorld(scene) {
       rb.tri([fl[0], y, fl[1]], [fr[0], y, fr[1]], fm, [fx, 0, fz], c); rb.tri([br[0], y, br[1]], [bl[0], y, bl[1]], bm, [-fx, 0, -fz], c);
     } else {
       rb.poly(P, b.h, mat === 'glass' ? col(0x55585c) : rc);
-      if (mat !== 'brick' || b.h > 8) { // parapet line / rooftop unit for variety
+      if ((mat !== 'brick' && mat !== 'brick2') || b.h > 8) { // parapet line / rooftop unit for variety
         if (b.w === undefined && R() < 0.5 && n >= 4) { const cx = (P[0][0] + P[2][0]) / 2, cz = (P[0][1] + P[2][1]) / 2; rb.box(cx, b.h, cz, 3 + R() * 3, 1.5 + R() * 1.5, 3 + R() * 3, col(0x77797c)); }
       }
     }
     if (b.face !== undefined && (kind === 'shop' || kind === 'garage' || kind === 'civic' || kind === 'warehouse' || kind === 'tower')) {
-      const fx = Math.sin(b.face), fz = Math.cos(b.face), rx = -fz, rz = fx;
+      const fx = Math.sin(b.face), fz = Math.cos(b.face), rx = fz, rz = -fx; // r runs left to right as seen from the street
       const front = (r, y, out) => [b.x + fx * (b.d / 2 + out) + rx * r, y, b.z + fz * (b.d / 2 + out) + rz * r];
       const hw = b.w / 2;
       if (kind === 'shop') {
         const sb = B(x0, z0, 'shop');
-        sb.quad(front(-hw + 0.5, 0.5, 0.06), front(hw - 0.5, 0.5, 0.06), front(hw - 0.5, 2.7, 0.06), front(-hw + 0.5, 2.7, 0.06), [fx, 0, fz], [0, 0, 1, 1], col(0xffffff));
+        sb.quad(front(-hw + 0.4, 0.05, 0.06), front(hw - 0.4, 0.05, 0.06), front(hw - 0.4, 2.7, 0.06), front(-hw + 0.4, 2.7, 0.06), [fx, 0, fz], [0, 0, Math.max(1, Math.round(b.w / 5)), 1], col(0xffffff));
         const ac = col(b.awning ?? [0xc23b2e, 0x1f5a36, 0x24457a, 0x333333, 0x7a1f1f, 0xb58b2a][b.color % 6]);
         rb.quad(front(-hw + 0.2, 2.75, 1.3), front(hw - 0.2, 2.75, 1.3), front(hw - 0.2, 3.3, 0.05), front(-hw + 0.2, 3.3, 0.05), [fx * 0.4, 0.9, fz * 0.4], [0, 0, 1, 1], ac);
         rb.quad(front(hw - 0.2, 2.75, 1.3), front(-hw + 0.2, 2.75, 1.3), front(-hw + 0.2, 3.3, 0.05), front(hw - 0.2, 3.3, 0.05), [-fx * 0.4, -0.9, -fz * 0.4], [0, 0, 1, 1], ac.clone().multiplyScalar(0.6));
@@ -265,7 +276,7 @@ export function buildWorld(scene) {
     }
   }
   for (const sgn of M.signs) { // signs on real buildings
-    const fx = Math.sin(sgn.h), fz = Math.cos(sgn.h), rx = -fz, rz = fx, hw = sgn.w / 2;
+    const fx = Math.sin(sgn.h), fz = Math.cos(sgn.h), rx = fz, rz = -fx, hw = sgn.w / 2;
     const row = keyedNames.indexOf(sgn.text), v0 = 1 - (row + 1) / keyedNames.length, v1 = 1 - row / keyedNames.length;
     const Pt = (r, y) => [sgn.x + rx * r, y, sgn.z + rz * r];
     signKeyed.quad(Pt(-hw, sgn.y), Pt(hw, sgn.y), Pt(hw, sgn.y + sgn.w / 16), Pt(-hw, sgn.y + sgn.w / 16), [fx, 0, fz], [0, v0, 1, v1], col(0xffffff));
@@ -280,10 +291,12 @@ export function buildWorld(scene) {
   const TC = 500, tchunks = new Map(), lchunks = new Map();
   for (const t of M.trees) { const k = `${Math.floor(t[0] / TC)},${Math.floor(t[1] / TC)}`; (tchunks.get(k) || tchunks.set(k, []).get(k)).push(t); }
   for (const l of M.lamps) { const k = `${Math.floor(l[0] / TC)},${Math.floor(l[1] / TC)}`; (lchunks.get(k) || lchunks.set(k, []).get(k)).push(l); }
-  const trunkG = new THREE.CylinderGeometry(0.16, 0.24, 3, 6).translate(0, 1.5, 0);
-  const leafG = new THREE.SphereGeometry(2.2, 7, 5).scale(1, 0.85, 1).translate(0, 4.4, 0);
-  { const p = leafG.attributes.position, Rr = rng(3); for (let i = 0; i < p.count; i++) { const k = 0.92 + Rr() * 0.16; p.setXYZ(i, p.getX(i) * k, (p.getY(i) - 4.4) * k + 4.4, p.getZ(i) * k); } leafG.computeVertexNormals(); }
-  const trunkM = new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1 }), leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+  const trunkG = new THREE.CylinderGeometry(0.14, 0.26, 3.4, 6).translate(0, 1.7, 0);
+  const blob = (r, x, y, z, seed) => { const g = new THREE.IcosahedronGeometry(r, 1).toNonIndexed(), p = g.attributes.position, Rr = rng(seed); const seen = new Map(); for (let i = 0; i < p.count; i++) { const key = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`; let k = seen.get(key); if (!k) { k = 0.78 + Rr() * 0.44; seen.set(key, k); } p.setXYZ(i, p.getX(i) * k + x, p.getY(i) * k * 0.8 + y, p.getZ(i) * k + z); } return g; };
+  const leafG = mergeGeometries([blob(1.9, 0, 4.2, 0, 3), blob(1.4, 1.1, 5.0, 0.4, 8), blob(1.3, -0.9, 4.9, -0.7, 13)]);
+  leafG.computeVertexNormals();
+  { const p = leafG.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const k = clamp((p.getY(i) - 2.6) / 3.4, 0, 1), v = 0.45 + k * 0.75; c[i * 3] = v; c[i * 3 + 1] = v; c[i * 3 + 2] = v * 0.9; } leafG.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+  const trunkM = new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1 }), leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true, flatShading: true, envMapIntensity: 0.25 });
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(), yAxis = new THREE.Vector3(0, 1, 0);
   const Rt = rng(41), leafCols = [0x3f6b2e, 0x4a7a34, 0x35602a, 0x557f38, 0x3a6a3a, 0x6b8a3a];
   for (const [, list] of tchunks) {
@@ -325,9 +338,12 @@ export function buildWorld(scene) {
   // ---- sky, sun ----
   W.skyM = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, stars: { value: 0 } },
+    uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, stars: { value: 0 }, time: { value: 0 } },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `varying vec3 d; uniform vec3 top, hor, sunDir, sunCol; uniform float stars;
+    fragmentShader: `varying vec3 d; uniform vec3 top, hor, sunDir, sunCol; uniform float stars, time;
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }
       float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }
       void main(){ vec3 n = normalize(d); float h = clamp(n.y, 0.0, 1.0);
         vec3 c = mix(hor, top, pow(h, 0.55));
@@ -335,6 +351,7 @@ export function buildWorld(scene) {
         c += sunCol * (pow(s, 900.0) * 6.0 + (pow(s, 18.0) * 0.35 + pow(s, 4.0) * 0.12) * (1.0 - stars * 0.8));
         vec3 g = floor(n * 220.0); float st = step(0.9965, hash(g)) * stars * smoothstep(0.02, 0.3, n.y);
         c += vec3(st);
+        if (n.y > 0.01) { vec2 uv = n.xz / (n.y + 0.12) * 1.3 + vec2(time * 0.006, time * 0.002); float cl = smoothstep(0.5, 0.82, fbm(uv)); float lit = 0.55 + 0.45 * fbm(uv * 2.0 + 5.0); vec3 cc = mix(hor, vec3(1.0), 0.55) * lit * (1.0 - stars * 0.82) + sunCol * 0.12 * (1.0 - stars); c = mix(c, cc, cl * smoothstep(0.01, 0.22, n.y) * 0.9); }
         if (n.y < 0.0) c = mix(hor, hor * 0.6, clamp(-n.y * 4.0, 0.0, 1.0));
         gl_FragColor = vec4(c, 1.0); }`,
   });
@@ -374,7 +391,7 @@ export function updateSky(dt, focus) {
   sunDir.set(Math.cos(ang), Math.max(0.12, Math.sin(ang) * 0.92), 0.38).normalize();
   u.sunDir.value.copy(sunDir);
   W.nightF = clamp(t < 12 ? (6.6 - t) / 1.2 : (t - 19) / 1.4, 0, 1);
-  u.stars.value = W.nightF;
+  u.stars.value = W.nightF; u.time.value = G.time;
   W.sun.color.copy(u.sunCol.value); W.sun.intensity = lerp(a[4], b[4], f);
   W.hemi.intensity = lerp(a[5], b[5], f) * 1.5; G.scene.environmentIntensity = lerp(0.75, 0.12, W.nightF); W.hemi.color.copy(u.top.value).lerp(cA.setHex(0xffffff), 0.45); W.hemi.groundColor.copy(u.hor.value).multiplyScalar(0.45);
   G.scene.fog.color.copy(u.hor.value); G.scene.fog.far = lerp(a[6], b[6], f); G.scene.fog.near = G.scene.fog.far * 0.12;
@@ -382,7 +399,7 @@ export function updateSky(dt, focus) {
   W.sky.position.copy(focus);
   W.sun.target.position.copy(focus); W.sun.position.copy(focus).addScaledVector(sunDir, 300);
   const n = W.nightF;
-  W.mats.brick.emissiveIntensity = n * 0.9; W.mats.glass.emissiveIntensity = n * 1.1; W.mats.shop.emissiveIntensity = n * 0.5;
+  W.mats.brick.emissiveIntensity = W.mats.brick2.emissiveIntensity = n * 0.9; W.mats.glass.emissiveIntensity = n * 1.1; W.mats.shop.emissiveIntensity = n * 0.5;
   W.lampHeadM.emissiveIntensity = n * 3; W.poolM.opacity = n * 0.5;
   for (const s of W.signMats) s.emissiveIntensity = 0.1 + n * 0.7;
   const show = n > 0.02; if (W.lampPools.length && W.lampPools[0].visible !== show) for (const p of W.lampPools) p.visible = show;
