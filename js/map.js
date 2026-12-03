@@ -121,7 +121,7 @@ function streetLine(name, axis) { // returns f(other coordinate) -> coordinate o
   return c => { let best = pts[0]; for (const p of pts) if (Math.abs(p[o] - c) < Math.abs(best[o] - c)) best = p; return best[v]; };
 }
 const xHampton = streetLine('Hampton Avenue', 'x'), xKings = streetLine('South Kingshighway Boulevard', 'x');
-const zI44 = streetLine('Interstate 44', 'z'), zI64 = streetLine('Interstate 64', 'z'), zManch = streetLine('Manchester Avenue', 'z');
+const zI44 = streetLine('Interstate 44', 'z'), zI64 = () => BZ0 + 40, zManch = streetLine('Manchester Avenue', 'z'); // the map now stops just short of I-64
 const zSouthwest = streetLine('Southwest Avenue', 'z'), zArsenal = streetLine('Arsenal Street', 'z');
 export function districtAt(x, z) {
   if (z < zI64(x)) return x > xKings(z) ? 'Central West End' : 'Forest Park';
@@ -298,7 +298,6 @@ const PLACES = {
   church: { poi: 'Saint Ambrose Catholic Church' },
   bocce: { poi: 'Italia-America Bocce Club' },
   policehq: { poi: 'Metropolitan Police Department Second District' },
-  hospital: { poi: 'Barnes-Jewish Hospital South' },
   bakery: { cross: ['Marconi Avenue', 'Daggett Avenue'], on: 'Marconi Avenue', w: 16, d: 15, h: 7, sign: "CARUSO'S BAKERY", color: 0xb5533c, awning: 0xc23b2e },
   club: { cross: ['Marconi Avenue', 'Bischoff Avenue'], on: 'Marconi Avenue', w: 20, d: 17, h: 7, sign: 'MORETTI SOCIAL CLUB', color: 0x8c4a3a, awning: 0x1f5a36 },
   safehouse: { cross: ['Edwards Street', 'Elizabeth Avenue'], w: 8, d: 13, h: 6.6, style: 'house', color: 0x9a4e3c },
@@ -310,14 +309,15 @@ const PLACES = {
   meat: { cross: ['Sublette Avenue', 'Manchester Avenue'], w: 52, d: 36, h: 11, style: 'warehouse', sign: 'LOMBARDO MEAT PACKING', color: 0xa39f93 },
   imports: { cross: ['Knox Industrial Drive', 'Knox Avenue'], w: 40, d: 28, h: 10, style: 'warehouse', sign: 'MORETTI IMPORTS', color: 0x8b6f55 },
   mansion: { cross: ['Clifton Avenue', 'Simpson Avenue'], w: 26, d: 18, h: 9, style: 'mansion', color: 0xd8cfbb },
-  stash1: { cross: ['January Avenue', 'Fyler Avenue'], w: 16, d: 14, h: 6, style: 'warehouse', color: 0x7a6f66 },
+  stash1: { cross: ['January Avenue', 'Southwest Avenue'], w: 16, d: 14, h: 6, style: 'warehouse', color: 0x7a6f66 },
   stash2: { cross: ['Morganford Road', 'Arsenal Street'], w: 18, d: 14, h: 6, style: 'warehouse', color: 0x6f7477 },
   stash3: { cross: ['Brannon Avenue', 'Columbia Avenue'], w: 16, d: 14, h: 6, style: 'warehouse', color: 0x857565 },
   jewelry: { cross: ['Manchester Avenue', 'Tower Grove Avenue'], w: 20, d: 16, h: 7, sign: 'GROVE DIAMOND EXCHANGE', color: 0xd9d2c4, awning: 0x1c2a4a },
   depot: { cross: ['Manchester Avenue', 'South Kingshighway Boulevard'], dx: 120, w: 34, d: 20, h: 8, style: 'civic', sign: 'GATEWAY BUS DEPOT', color: 0xb9b2a4 },
   cigars: { cross: ['Hampton Avenue', 'Columbia Avenue'], w: 13, d: 14, h: 6, sign: "PAULIE'S CIGARS", color: 0x70503c, awning: 0x6b1f1f },
   grotto: { cross: ['Shaw Avenue', 'Macklind Avenue'], w: 22, d: 18, h: 7, sign: 'RISTORANTE LA GROTTA', color: 0x9c6b4f, awning: 0x7a1f1f },
-  hotel: { cross: ['South Kingshighway Boulevard', 'Oakland Avenue'], w: 40, d: 36, h: 64, style: 'tower', sign: 'PARKVIEW HOTEL', color: 0xc8b89a },
+  hotel: { cross: ['South Kingshighway Boulevard', 'Shaw Boulevard'], w: 36, d: 30, h: 46, style: 'tower', sign: 'PARKVIEW HOTEL', color: 0xc8b89a },
+  hospital: { cross: ['South Kingshighway Boulevard', 'Oakland Avenue'], w: 44, d: 34, h: 30, style: 'tower', sign: 'ST. LOUIS GENERAL HOSPITAL', color: 0xd8dde2 },
   deli: { cross: ['Shaw Avenue', 'Edwards Street'], w: 13, d: 14, h: 7, sign: 'VITALE BROS. SALUMERIA', color: 0xb58b6a, awning: 0xc23b2e },
   barber: { cross: ['Marconi Avenue', 'Wilson Avenue'], dz: -60, w: 11, d: 14, h: 7, sign: "GINO'S BARBER SHOP", color: 0x9aa7ad, awning: 0x24457a },
   laundry: { cross: ['Macklind Avenue', 'Bischoff Avenue'], w: 13, d: 14, h: 6, sign: 'MACKLIND LAUNDROMAT', color: 0xb9b9a8, awning: 0x2d6f8f },
@@ -326,12 +326,12 @@ for (const k in PLACES) brand(k, PLACES[k]);
 
 function areaLoc(key, name) {
   const a = M.areas.find(q => q.name === name); if (!a) throw new Error('no area ' + name);
-  let cx = 0, cz = 0; for (const p of a.poly) { cx += p[0]; cz += p[1]; } cx /= a.poly.length; cz /= a.poly.length;
+  let cx = 0, cz = 0, n = 0; for (const p of a.poly) { if (p[0] < BX0 || p[0] > BX1 || p[1] < BZ0 || p[1] > BZ1) continue; cx += p[0]; cz += p[1]; n++; } cx /= n; cz /= n;
   const ne = nearestEdge(cx, cz, 900, drivable);
   LOC[key] = { ...frontage(cx, cz, Math.atan2(ne.x - cx, ne.z - cz)), name, bx: cx, bz: cz };
 }
 areaLoc('berra', 'Berra Park'); areaLoc('imo', 'Piazza Imo'); areaLoc('garden', 'Missouri Botanical Garden');
-areaLoc('towergrove', 'Tower Grove Park'); areaLoc('forestpark', 'Forest Park'); areaLoc('sublettepark', 'Sublette Park');
+areaLoc('towergrove', 'Tower Grove Park'); areaLoc('sublettepark', 'Sublette Park');
 areaLoc('cemetery', 'Hillcrest Abbey');
 { // the rail yards: the longest stretch of track
   let best = null, bl = 0;
@@ -350,6 +350,7 @@ for (const [x, z] of M.trees) addRound(x, z, 0.35, 5);
 export function raceLoop(name) {
   const a = M.areas.find(q => q.name === name); if (!a) throw new Error('no area ' + name);
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of a.poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+  x0 = Math.max(x0, BX0 + 40); x1 = Math.min(x1, BX1 - 40); z0 = Math.max(z0, BZ0 + 40); z1 = Math.min(z1, BZ1 - 40); // parks can run past the edge of the map
   const ok = n => n.nb.some(l => l.e.cls >= 2 && l.e.cls <= 5), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, m = 14;
   const raw = [[x0 - m, z0 - m], [mx, z0 - m], [x1 + m, z0 - m], [x1 + m, mz], [x1 + m, z1 + m], [mx, z1 + m], [x0 - m, z1 + m], [x0 - m, mz]];
   const pts = []; for (const [x, z] of raw) { const n = nearestNode(x, z, ok); if (!pts.length || pts[pts.length - 1].id !== n.id) pts.push({ x: n.x, z: n.z, id: n.id }); }

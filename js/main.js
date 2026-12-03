@@ -162,7 +162,7 @@ G.collectPickup = k => {
 G.onStoryComplete = () => { ui.toast('The Hill is yours. Keep earning.', 'info'); };
 
 // ---------- side activities ----------
-const TOKEN_AT = ['church', 'bocce', 'berra', 'imo', 'garden', 'towergrove', 'forestpark', 'sublettepark', 'cemetery', 'railyard', 'depot', 'hotel', 'pub', 'garage', 'meat', 'imports', 'mansion', 'stash1', 'stash2', 'stash3', 'jewelry', 'cigars', 'policehq', 'hospital'];
+const TOKEN_AT = ['church', 'bocce', 'berra', 'imo', 'garden', 'towergrove', 'grotto', 'sublettepark', 'cemetery', 'railyard', 'depot', 'hotel', 'pub', 'garage', 'meat', 'imports', 'mansion', 'stash1', 'stash2', 'stash3', 'jewelry', 'cigars', 'policehq', 'hospital'];
 const TOKENS = TOKEN_AT.map((k, i) => { const p = at(k, 7 + (i % 3) * 3, i % 2 ? 9 : -9); return p; });
 const RACKETS = ['deli', 'barber', 'laundry', 'grotto', 'bocce'];
 let acts = [];
@@ -256,8 +256,8 @@ function sideRace(area, title) {
   Missions.startMission(def).finally(() => { G.traffic.cars = 1; });
 }
 function contract() {
-  const spots = ['pub', 'garage', 'stash1', 'stash2', 'jewelry', 'depot', 'hotel', 'cigars', 'imports', 'railyard', 'towergrove', 'forestpark'];
-  const k = pick(spots.filter(s => dist(G.player.x, G.player.z, M.LOC[s].x, M.LOC[s].z) > 500)), reward = 1500 + Math.floor(rand(0, 4)) * 500;
+  const spots = ['pub', 'garage', 'stash1', 'stash2', 'jewelry', 'depot', 'hotel', 'cigars', 'imports', 'railyard', 'towergrove', 'mansion'];
+  const k = pick(spots.filter(s => dist(G.player.x, G.player.z, M.LOC[s].x, M.LOC[s].z) > 400)), reward = 1500 + Math.floor(rand(0, 4)) * 500;
   const def = { id: 'hit', side: true, title: 'Contract', giver: 'nicky', start: 'bocce', reward, lines: {}, cs: {}, heatMul: 0.5, async run(m) {
     const fac = pick(['kc', 'irish']), models = fac === 'kc' ? ['Business_Male_02', 'Business_Male_05', 'Male_Adult_04'] : ['Male_Adult_12', 'Male_Adult_20', 'Male_Adult_04'];
     const target = m.ped(models[0], at(k, 5, 0), { faction: fac, weapon: 'pistol', mode: 'guard', hp: 150 }); target.ai.sight = 26;

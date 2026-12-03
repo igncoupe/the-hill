@@ -124,7 +124,7 @@ ui.showMap = on => {
   const g = c.getContext('2d'); g.drawImage(mapCanvas, 0, 0, c.width, c.height);
   const X = x => (x - BOUNDS.x0) * S * k, Z = z => (z - BOUNDS.z0) * S * k, p = G.player;
   g.font = `italic 700 ${Math.max(11, 15 * k)}px Georgia`; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.55)';
-  for (const [n, x, z] of [['THE HILL', -150, 150], ['DOGTOWN', -1300, -1500], ['FOREST PARK', 300, -2000], ['THE GROVE', 1500, -1000], ['SHAW', 1750, 250], ['TOWER GROVE PARK', 1400, 1120], ['CLIFTON HEIGHTS', -1700, 300], ['SOUTHWEST GARDEN', 300, 1150], ['BOTANICAL GARDEN', 1330, 420]]) g.fillText(n, X(x), Z(z));
+  for (const [n, x, z] of [['THE HILL', -150, 150], ['DOGTOWN', -1300, -1250], ['THE GROVE', 1300, -1000], ['TOWER GROVE PARK', 1300, 1120], ['CLIFTON HEIGHTS', -1500, 300], ['SOUTHWEST GARDEN', 300, 1150], ['BOTANICAL GARDEN', 1330, 420], ['KINGS OAK', -300, -900]]) g.fillText(n, X(x), Z(z));
   if (routePts) { g.strokeStyle = '#b06cff'; g.lineWidth = 3; g.beginPath(); routePts.forEach((q, i) => i ? g.lineTo(X(q[0]), Z(q[1])) : g.moveTo(X(q[0]), Z(q[1]))); g.stroke(); }
   const legend = [];
   for (const b of G.blips) { const t = b.target; if (b.hidden) continue; g.fillStyle = '#000'; g.beginPath(); g.arc(X(t.x), Z(t.z), 9, 0, 7); g.fill(); g.fillStyle = b.color; g.beginPath(); g.arc(X(t.x), Z(t.z), 7, 0, 7); g.fill(); if (b.icon) { g.fillStyle = '#000'; g.font = '700 10px system-ui'; g.textBaseline = 'middle'; g.fillText(b.icon, X(t.x), Z(t.z) + 0.5); } if (b.label && !legend.some(l => l[1] === b.label)) legend.push([b.color, b.label]); }

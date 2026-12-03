@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 SRC, OUT = sys.argv[1], sys.argv[2]
 LAT0, LON0 = 38.6170, -90.2745
 KX, KZ = 111320 * math.cos(math.radians(LAT0)), 110574
-BLAT0, BLAT1, BLON0, BLON1 = 38.6005, 38.6375, -90.2990, -90.2470
+BLAT0, BLAT1, BLON0, BLON1 = 38.60253, 38.62966, -90.29520, -90.25610  # about 3.4 x 3.0 km around The Hill
 xz = lambda lat, lon: ((lon - LON0) * KX, -(lat - LAT0) * KZ)
 X0, Z1 = xz(BLAT0, BLON0); X1, Z0 = xz(BLAT1, BLON1)
 inside = lambda p: X0 <= p[0] <= X1 and Z0 <= p[1] <= Z1

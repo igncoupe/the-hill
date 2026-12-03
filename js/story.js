@@ -648,7 +648,7 @@ export const MISSIONS = [
         'don: Until I stand again... you speak for me. Underboss.',
         'vin: Rest, Don Carmine. I\'ll hold the Hill.'] },
     },
-    lines: { a: ['don', 'Drive slow, Vincent. An old man likes to look at his neighborhood.'], b: ['vin', 'He\'s hit. Hold on, Don Carmine, I\'m getting you to Barnes.'], c: ['don', 'Forty years... and it\'s Frankie. Always watch the ones who smile.'] },
+    lines: { a: ['don', 'Drive slow, Vincent. An old man likes to look at his neighborhood.'], b: ['vin', 'He\'s hit. Hold on, Don Carmine, I\'m getting you to the hospital.'], c: ['don', 'Forty years... and it\'s Frankie. Always watch the ones who smile.'] },
     async run(m) {
       const k0 = await m.cs('intro');
       const don0 = m.ped('don', at('mansion', 3, 1), { faction: 'moretti', hp: 400 }); m.follow(don0); don0.ai.passive = true;
@@ -669,7 +669,7 @@ export const MISSIONS = [
       const t = m.timer(210, 'The Don is bleeding');
       await m.until(() => P().car && don.inCar === P().car); m.say('c').catch(() => {});
       ambushCar(m, 'aria', KC.slice(0, 2), 'kc', { weapon: 'smg' });
-      await m.goto(road('hospital'), { r: 8, stop: true, text: 'Get the Don to <b>Barnes-Jewish Hospital</b>.' });
+      await m.goto(road('hospital'), { r: 8, stop: true, text: 'Get the Don to <b>St. Louis General Hospital</b> on Kingshighway.' });
       t.stop(); m.meter(null); m.unfollow(don); don.remove();
       await m.cs('hosp');
     },
